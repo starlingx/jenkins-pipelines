@@ -1,5 +1,11 @@
 #!/bin/bash
 
+#
+# Copyright (c) 2022 Wind River Systems, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+
 set -e
 SCRIPTS_DIR="$(dirname "$0")"
 source "$SCRIPTS_DIR/lib/job_utils.sh"

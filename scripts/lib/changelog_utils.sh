@@ -1,5 +1,11 @@
 # bash
 
+#
+# Copyright (c) 2022 Wind River Systems, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+
 source $(dirname "${BASH_SOURCE[0]}")/utils.sh || exit 1
 source $(dirname "${BASH_SOURCE[0]}")/glob_utils.sh || exit 1
 

@@ -1,5 +1,11 @@
 // vim: syn=groovy
 
+//
+// Copyright (c) 2022 Wind River Systems, Inc.
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
 library "common@${params.JENKINS_SCRIPTS_BRANCH}"
 
 def parseProps(text) {

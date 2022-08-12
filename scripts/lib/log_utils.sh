@@ -1,5 +1,11 @@
 # bash
 
+#
+# Copyright (c) 2022 Wind River Systems, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+
 if [[ -z "$__LOG_UTILS_INCLUDED" ]] ; then
 __LOG_UTILS_INCLUDED=1
 

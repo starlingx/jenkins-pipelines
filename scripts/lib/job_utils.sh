@@ -1,3 +1,11 @@
+# bash
+
+#
+# Copyright (c) 2022 Wind River Systems, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+
 : ${LOADBUILD_ROOTS:="/localdisk/loadbuild:/home/localdisk/loadbuild"}
 : ${DESIGNER_ROOTS:="/localdisk/designer:/home/localdisk/designer"}
 

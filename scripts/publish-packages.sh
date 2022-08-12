@@ -1,5 +1,11 @@
 #!/bin/bash
 
+#
+# Copyright (c) 2022 Wind River Systems, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+
 #set -e
 
 source $(dirname "$0")/lib/job_utils.sh || exit 1

@@ -1,5 +1,11 @@
 # bash
 
+#
+# Copyright (c) 2022 Wind River Systems, Inc.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+
 in_list() {
     local s="$1" ; shift || :
     while [[ "$#" -gt 0 ]] ; do
