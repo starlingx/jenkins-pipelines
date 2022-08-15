@@ -33,6 +33,7 @@ if [[ -z "$KUBECONFIG" ]] ; then
 fi
 export KUBECONFIG
 export PROJECT
+export MINIKUBENAME
 
 # source import-stx if it exists
 if [[ -f "$BUILD_HOME/repo/stx-tools/import-stx" ]] ; then

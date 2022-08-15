@@ -137,6 +137,9 @@ BUILD_CPUS=4
 # Configuration for kubectl, if empty defaults to $USER/.kube/config
 KUBECONFIG=/localdisk/designer/jenkins/dpanech-debian/kube-config
 
+# Minikube profile name
+MINIKUBENAME=minikube-$BUILD_USER-$PROJECT
+
 # Minikube memory (default: auto)
 MINIKUBEMEMORY=
 
