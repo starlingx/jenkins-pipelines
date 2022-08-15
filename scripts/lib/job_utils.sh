@@ -13,13 +13,16 @@ source "${BASH_SOURCE[0]%/*}"/utils.sh || return 1
 source "${BASH_SOURCE[0]%/*}"/log_utils.sh || return 1
 
 # Top-level source directory of jenkins scripts repo
-TOP_SCRIPTS_DIR=$(readlink -f "${BASH_SOURCE[0]%/*}"/..)
+TOP_SRC_DIR=$(readlink -f "${BASH_SOURCE[0]%/*}"/../..)
 
 # Library scripts dir
-LIB_DIR="$TOP_SCRIPTS_DIR/lib"
+LIB_DIR="$TOP_SRC_DIR/lib"
 
 # Scripts dir
-SCRIPTS_DIR="$TOP_SCRIPTS_DIR/scripts"
+SCRIPTS_DIR="$TOP_SRC_DIR/scripts"
+
+# Templates directory
+TEMPLATES_DIR="${SCRIPTS_DIR}/templates"
 
 # When true produce less noise
 #QUIET=false
@@ -264,8 +267,12 @@ __get_protected_dirs() {
 
     local dir
     for dir in $(echo "$DESIGNER_ROOTS" "$LOADBUILD_ROOTS" | sed 's/:/ /g') ; do
-        echo "$dir:ro"
-        echo "$dir/$USER/$PROJECT"
+        if [[ -d "$dir" ]] ; then
+            echo "$dir:ro"
+            if [[ -d "$dir/$USER/$PROJECT" ]] ; then
+                echo "$dir/$USER/$PROJECT"
+            fi
+        fi
     done
 }
 
