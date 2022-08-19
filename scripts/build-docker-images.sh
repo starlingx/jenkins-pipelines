@@ -12,10 +12,11 @@ source $(dirname "$0")/lib/job_utils.sh
 require_env BUILD_HOME
 require_env DRY_RUN
 require_env USE_DOCKER_CACHE
+require_env BUILD_DOCKER_BASE_IMAGE
 require_env BUILD_STREAM stable
 require_env PUSH_DOCKER_IMAGES
 declare_env DOCKER_IMAGE_LIST
-declare_env DOCKER_IMAGE_BASE
+declare_env DOCKER_BASE_IMAGE
 
 load_build_env
 
@@ -24,27 +25,28 @@ wheels_file="std/build-wheels-$DOCKER_BASE_OS-$BUILD_STREAM/stx-$DOCKER_BASE_OS-
 
 #require_file "$HOST_WORKSPACE/$wheels_file"
 
-if [[ -n "$DOCKER_IMAGE_BASE" ]] ; then
-    base_img="$DOCKER_IMAGE_BASE"
-else
-    base_image_tag="$BUILD_BRANCH-$BUILD_STREAM-$TIMESTAMP"
-    base_img="$DOCKER_REGISTRY_ORG/stx-$DOCKER_BASE_OS:$base_image_tag"
-    if [[ -n "$DOCKER_REGISTRY" ]] ; then
-        base_img="$DOCKER_REGISTRY/$base_img"
-    fi
-fi
-
 declare -a cmd=(
     "./build-stx-images.sh"
     "--attempts=$DOCKER_BUILD_RETRY_COUNT"
     "--stream=$BUILD_STREAM"
-    "--base=$base_img"
     "--no-pull-base"
     "--version=$TIMESTAMP"
     "--prefix=$BUILD_BRANCH"
     "--user=$DOCKER_REGISTRY_ORG"
     "--latest"
 )
+
+# Base image provided by build parameter
+if [[ -n "$DOCKER_BASE_IMAGE" ]] ; then
+    cmd+=("--base=$DOCKER_BASE_IMAGE")
+elif $BUILD_DOCKER_BASE_IMAGE ; then
+    base_image_tag="$BUILD_BRANCH-$BUILD_STREAM-$TIMESTAMP"
+    docker_base_image="$DOCKER_REGISTRY_ORG/stx-$DOCKER_BASE_OS:$base_image_tag"
+    if [[ -n "$DOCKER_REGISTRY" ]] ; then
+        docker_base_image="$DOCKER_REGISTRY/$docker_base_image"
+    fi
+    cmd+=("--base=$docker_base_image")
+fi
 
 if [[ -n "$DOCKER_REGISTRY" ]] ; then
     cmd+=("--registry=$DOCKER_REGISTRY")

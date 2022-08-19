@@ -139,11 +139,14 @@ pipeline {
         booleanParam (
             name: 'FORCE_BUILD_WHEELS'
         )
-        string (
-            name: 'DOCKER_IMAGE_LIST'
+        booleanParam (
+            name: 'BUILD_DOCKER_BASE_IMAGE'
         )
         booleanParam (
             name: 'BUILD_DOCKER_IMAGES'
+        )
+        string (
+            name: 'DOCKER_IMAGE_LIST'
         )
         booleanParam (
             name: 'PUSH_DOCKER_IMAGES'
@@ -213,22 +216,30 @@ pipeline {
                         }
                     } // stage('ISO')
                     stage('IMAGES') {
-                        when { expression { params.BUILD_DOCKER_IMAGES } }
+                        when { expression { params.BUILD_DOCKER_BASE_IMAGE || params.BUILD_DOCKER_IMAGES } }
                         stages {
-                            stage('IMAGES:wheels') { steps { script {
-                                runPart ("build-wheels", IMG_PARAMS)
-                                runPart ("publish-wheels", IMG_PARAMS)
-                            } } }
-                            stage('IMAGES:base') { steps { script {
-                                runPart ("build-docker-base", IMG_PARAMS)
-                                runPart ("build-docker-images", IMG_PARAMS)
-                            } } }
-                            stage('IMAGES:images') { steps { script {
-                                runPart ("build-docker-images", IMG_PARAMS)
-                                runPart ("publish-docker-images", IMG_PARAMS)
-                            } } }
+                            stage('IMAGES:base') {
+                                when { expression { params.BUILD_DOCKER_BASE_IMAGE } }
+                                steps { script {
+                                    runPart ("build-docker-base", IMG_PARAMS)
+                                } }
+                            }
+                            stage('IMAGES:wheels') {
+                                when { expression { params.BUILD_DOCKER_IMAGES } }
+                                steps { script {
+                                    runPart ("build-wheels", IMG_PARAMS)
+                                    runPart ("publish-wheels", IMG_PARAMS)
+                                } }
+                            }
+                            stage('IMAGES:images') {
+                                when { expression { params.BUILD_DOCKER_IMAGES } }
+                                steps { script {
+                                    runPart ("build-docker-images", IMG_PARAMS)
+                                    runPart ("publish-docker-images", IMG_PARAMS)
+                                } }
+                            }
                             stage('IMAGES:helm') {
-                                when { expression { params.BUILD_HELM_CHARTS } }
+                                when { expression { params.BUILD_DOCKER_IMAGES && params.BUILD_HELM_CHARTS } }
                                 steps { script {
                                     runPart ("build-helm-charts", IMG_PARAMS)
                                     runPart ("publish-helm-charts", IMG_PARAMS)

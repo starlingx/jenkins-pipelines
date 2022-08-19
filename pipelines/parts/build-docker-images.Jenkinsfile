@@ -43,6 +43,9 @@ pipeline {
         string (
             name: 'BUILD_STREAM'
         )
+        booleanParam (
+            name: 'BUILD_DOCKER_BASE_IMAGE'
+        )
         string (
             name: 'DOCKER_IMAGE_LIST'
         )
