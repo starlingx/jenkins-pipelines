@@ -258,10 +258,10 @@ pipeline {
                     }
                 }
                 success {
-                    sh ("BUILD_STATUS=success ${Constants.SCRIPTS_DIR}/record-build-status.sh")
+                    sh ("BUILD_STATUS=success ${Constants.SCRIPTS_DIR}/create-latest-symlinks.sh")
                 }
                 unsuccessful {
-                    sh ("BUILD_STATUS=fail ${Constants.SCRIPTS_DIR}/record-build-status.sh")
+                    sh ("BUILD_STATUS=fail ${Constants.SCRIPTS_DIR}/create-latest-symlinks.sh")
                 }
             }
         } // stage X0
