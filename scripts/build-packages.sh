@@ -15,6 +15,7 @@ declare_env BUILD_PACKAGES_LIST
 require_env BUILD_RT
 require_env CLEAN_PACKAGES
 require_env BUILD_ISO
+declare_env BUILD_PACKAGES_PARALLEL_JOBS
 
 load_build_env
 
@@ -28,6 +29,11 @@ info "BUILD_PACKAGES_LIST=$BUILD_PACKAGES_LIST"
 build_types="std"
 if $BUILD_RT || $BUILD_ISO; then
     build_types+=",rt"
+fi
+
+declare -a parallel_args
+if [[ -n "$BUILD_PACKAGES_PARALLEL_JOBS" && "$BUILD_PACKAGES_PARALLEL_JOBS" -gt 1 ]] ; then
+    parallel_args=("--parallel" "$BUILD_PACKAGES_PARALLEL_JOBS")
 fi
 
 count=0
@@ -51,7 +57,7 @@ while [[ $count -lt $BUILD_PACKAGES_ITERATIONS ]] ; do
     fi
 
     # buld'em
-    if stx_docker_cmd $DRY_RUN_ARG $VEBOSE_ARG "build-pkgs ${extra_args[*]} -b $build_types" ; then
+    if stx_docker_cmd $DRY_RUN_ARG $VEBOSE_ARG "build-pkgs ${parallel_args[*]} ${extra_args[*]} -b $build_types" ; then
         success=1
     else
         success=0

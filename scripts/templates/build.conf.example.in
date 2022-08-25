@@ -154,3 +154,7 @@ JENKINS_API_CREDENTIALS_ID="jenkins-api"
 # Makes some operations faster
 PARALLEL_CMD="parallel"
 PARALLEL_CMD_JOBS="12"
+
+# How many chroots & build-pkgs jobs to run in parallel
+# Default: 1
+#BUILD_PACKAGES_PARALLEL_JOBS=
