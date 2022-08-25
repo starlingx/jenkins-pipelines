@@ -18,7 +18,7 @@ LAT_SUBDIR="localdisk/deploy"
 
 $BUILD_ISO || bail "BUILD_ISO=false, bailing out"
 
-declare -a iso_files
+declare -a chown_files
 mkdir -p "${BUILD_OUTPUT_HOME}/localdisk"
 
 src_dir="${BUILD_HOME}/${LAT_SUBDIR}"
@@ -27,12 +27,12 @@ if [[ -d "${src_dir}" ]] ; then
     notice "archving $src_dir"
     mkdir -p "$dst_dir"
     safe_copy_dir $DRY_RUN_ARG $VERBOSE_ARG "${src_dir}/" "${dst_dir}/"
-    iso_files+=($(find "${dst_dir}" -mindepth 1 -maxdepth 1 -type f))
+    chown_files+=($(find "${dst_dir}" -mindepth 1 -maxdepth 1 -type f))
 fi
 
-if [[ "${#iso_files[@]}" -gt 0 ]] ; then
+if [[ "${#chown_files[@]}" -gt 0 ]] ; then
     notice "changing file ownership to $USER"
-    safe_chown $DRY_RUN_ARG $VERBOSE_ARG "$USER:" "${iso_files[@]}"
+    safe_chown $DRY_RUN_ARG $VERBOSE_ARG "$USER:" "${chown_files[@]}"
 fi
 
 

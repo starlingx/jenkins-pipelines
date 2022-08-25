@@ -22,12 +22,10 @@ dir_is_empty() {
 }
 
 if ! dir_is_empty "$BUILD_HOME/workspace/helm-charts" ; then
-    my_user="$(id -u)"
-    my_group="$(id -g)"
     if [[ ! -d "$BUILD_OUTPUT_HOME/workspace/helm-charts" ]] ; then
         mkdir "$BUILD_OUTPUT_HOME/workspace/helm-charts"
     fi
-    safe_copy_dir $DRY_RUN_ARG $VERBOSE_ARG --delete --chown $my_user:$my_group \
+    safe_copy_dir $DRY_RUN_ARG $VERBOSE_ARG --delete --chown "$USER:" \
         "$BUILD_HOME/workspace/helm-charts/" \
         "$BUILD_OUTPUT_HOME/workspace/helm-charts/"
 

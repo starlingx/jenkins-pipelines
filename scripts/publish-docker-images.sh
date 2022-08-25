@@ -15,11 +15,12 @@ require_job_env TIMESTAMP
 
 load_build_env
 
-$DRY_RUN && exit 0 || :
-
-notice "publishing $DOCKER_BASE_OS $BUILD_STREAM docker image lists"
 src_dir="$STX_BUILD_HOME/workspace/std/build-images"
 dst_dir="$PUBLISH_DIR/outputs/docker-images"
+
+if [[ ! -d "$src_dir" ]] ; then
+    bail "$src_dir doesn't exist, exiting"
+fi
 
 mkdir -p "$dst_dir"
 declare -a find_args
@@ -32,8 +33,13 @@ for os in $(echo $DOCKER_OS_LIST | sed 's/,/ /g') ; do
     )
     or="-or"
 done
-if [[ ${#find_args[@]} -gt 0 ]] ; then
+if [[ ${#find_args[@]} -gt 0 ]] && [[ -d "$src_dir" ]] ; then
+    notice "publishing $DOCKER_BASE_OS $BUILD_STREAM docker image lists"
     for src in $(find "$src_dir" -maxdepth 1 -type f \( "${find_args[@]}" \) ) ; do
-        cp -v "$src" "$dst_dir/"
+        if $DRY_RUN ; then
+            info "$src => $dst_dir/"
+        else
+            cp -v "$src" "$dst_dir/"
+        fi
     done
 fi
