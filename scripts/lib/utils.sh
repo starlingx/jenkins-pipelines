@@ -81,3 +81,13 @@ check_pipe_status() {
     done
     return 0
 }
+
+same_path() {
+    if [[ ! -e "$1" && ! -e "$2" ]] ; then
+        return 1
+    fi
+    local a b
+    a="$(readlink -f "$1")" || exit 1
+    b="$(readlink -f "$2")" || exit 1
+    [[ "$a" == "$b" ]]
+}

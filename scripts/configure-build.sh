@@ -9,37 +9,7 @@
 set -e
 source $(dirname "$0")/lib/job_utils.sh
 
-set -x
 load_build_env
-
-######################################################
-# stx.conf
-######################################################
-
-rm -f stx.conf
-unset DEBIAN_DISTRIBUTION DEBIAN_SNAPSHOT DEBIAN_SECURITY_SNAPSHOT
-source ./import-stx
-stx config --add builder.myuname "$USER"
-stx config --add builder.uid "$USER_ID"
-
-# Embedded in ~/localrc of the build container
-stx config --add project.gituser "$USER_NAME"
-stx config --add project.gitemail $USER_EMAIL
-
-# This will be included in the name of your build container and the basename for $MY_REPO_ROOT_DIR
-stx config --add project.name "$PROJECT"
-stx config --add project.proxy false
-
-# debian distro & urls
-if [[ -n "$DEBIAN_SNAPSHOT_BASE" ]] ; then
-    stx config --add project.debian_snapshot_base "$DEBIAN_SNAPSHOT_BASE"
-fi
-if [[ -n "$DEBIAN_SECURITY_SNAPSHOT_BASE" ]] ; then
-    stx config --add project.debian_security_snapshot_base "$DEBIAN_SECURITY_SNAPSHOT_BASE"
-fi
-
-notice "$PWD/stx.conf"
-cat stx.conf
 
 ######################################################
 # BUILD file
@@ -81,3 +51,32 @@ _END
 notice "$build_info_file"
 cat "$build_info_file"
 
+######################################################
+# stx.conf
+######################################################
+
+cd "$BUILD_HOME/repo/stx-tools"
+rm -f stx.conf
+unset DEBIAN_DISTRIBUTION DEBIAN_SNAPSHOT DEBIAN_SECURITY_SNAPSHOT
+source ./import-stx
+stx config --add builder.myuname "$USER"
+stx config --add builder.uid "$USER_ID"
+
+# Embedded in ~/localrc of the build container
+stx config --add project.gituser "$USER_NAME"
+stx config --add project.gitemail $USER_EMAIL
+
+# This will be included in the name of your build container and the basename for $MY_REPO_ROOT_DIR
+stx config --add project.name "$PROJECT"
+stx config --add project.proxy false
+
+# debian distro & urls
+if [[ -n "$DEBIAN_SNAPSHOT_BASE" ]] ; then
+    stx config --add project.debian_snapshot_base "$DEBIAN_SNAPSHOT_BASE"
+fi
+if [[ -n "$DEBIAN_SECURITY_SNAPSHOT_BASE" ]] ; then
+    stx config --add project.debian_security_snapshot_base "$DEBIAN_SECURITY_SNAPSHOT_BASE"
+fi
+
+notice "$PWD/stx.conf"
+cat stx.conf

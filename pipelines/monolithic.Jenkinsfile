@@ -8,6 +8,10 @@
 
 library "common@${params.JENKINS_SCRIPTS_BRANCH}"
 
+PROPS = null
+IMG_PARAMS = null
+IMAGES_FAILED = false
+
 def parseProps(text) {
     def x = {}
     for (line in text.split (/\n+/)) {
@@ -25,6 +29,7 @@ def parseProps(text) {
 def loadEnv() {
     def data = {}
     data.NEED_BUILD = false
+    data.SUPPRESS_DOCKER_IMAGE_BUILD_ERRORS = true
     ws(params.BUILD_HOME) {
         if (fileExists ("NEED_BUILD")) {
             data.NEED_BUILD = true
@@ -34,11 +39,9 @@ def loadEnv() {
     final props = parseProps (configText)
     data.BUILD_OUTPUT_HOME_URL = props.BUILD_OUTPUT_HOME_URL
     data.PUBLISH_URL = props.PUBLISH_URL
-    return data
+    PROPS = data
+    return data.NEED_BUILD
 }
-
-def PROPS = null
-def IMG_PARAMS = null
 
 def partJobName (name) {
     final String folder = env.JOB_NAME.replaceAll (/(.*\/).+$/, '$1');
@@ -52,16 +55,44 @@ def runPart (name, params = []) {
     build job: partJobName (name), parameters: copyCurrentParams() + params
 }
 
-def printBuildFooter(final props) {
-    if (props) {
+def runImagesPart (name, params = []) {
+    if (!IMAGES_FAILED) {
+        final jobName = partJobName (name)
+        final res = build (
+            job: jobName,
+            parameters: copyCurrentParams() + IMG_PARAMS + params,
+            propagate: ! PROPS.SUPPRESS_DOCKER_IMAGE_BUILD_ERRORS
+        ).result
+        if (res == 'ABORTED') {
+            // FIXME: make current build ABORTED here
+            error ("child job ${jobName} aborted")
+        }
+        if (res == 'SUCCESS' || res == 'UNSTABLE') {
+            return true
+        }
+        print ("*** ERROR: child job ${jobName} failed!")
+        IMAGES_FAILED = true
+    }
+    return false
+}
+
+def printBuildFooter() {
+    if (PROPS) {
         String msg = ""
         msg += "\n"
         msg += "========================================\n"
         msg += "\n"
-        if (props.NEED_BUILD) {
-            msg += "Build output:   ${props.BUILD_OUTPUT_HOME_URL}\n"
-            if (props.PUBLISH_URL) {
-                msg += "Publish output: ${props.PUBLISH_URL}\n"
+        if (PROPS.NEED_BUILD) {
+            msg += "Build output:   ${PROPS.BUILD_OUTPUT_HOME_URL}\n"
+            if (PROPS.PUBLISH_URL) {
+                msg += "Publish output: ${PROPS.PUBLISH_URL}\n"
+            }
+            if (IMAGES_FAILED) {
+                msg += "\n"
+                msg += "WARNING:\n"
+                msg += "WARNING: docker images build attempted, but failed!\n"
+                msg += "WARNING: see log output above\n"
+                msg += "WARNING:\n"
             }
         }
         else {
@@ -152,9 +183,6 @@ pipeline {
             name: 'PUSH_DOCKER_IMAGES'
         )
         booleanParam (
-            name: 'BUILD_HELM_CHARTS'
-        )
-        booleanParam (
             name: 'IMPORT_BUILD'
         )
         string (
@@ -172,34 +200,47 @@ pipeline {
         stage('INIT') {
             steps {
                 script {
+                    // Initialize BUILD_HOME, create build.conf & stx.conf
                     runPart ("init-env")
-                    runPart ("stop-containers")
+                    // Update source tree
                     runPart ("clone-source")
+                    // create BUILD & stx.conf
+                    runPart ("configure-build")
+                    // Stop containers before updating source treee
+                    runPart ("stop-containers")
+                    // Create chnagelog, LAST_COMMITS, NEED_BUILD etc
                     runPart ("create-changelog")
-                    PROPS = loadEnv()
-                    if (!PROPS.NEED_BUILD) {
+                    // Is build required?
+                    if (loadEnv()) {
+                        IMG_PARAMS = [ string (name: 'BUILD_STREAM', value: 'stable') ]
+                    }
+                    else {
                         println "*** NO CHANGES, BUILD NOT REQUIRED ***"
                     }
-                    IMG_PARAMS = [ string (name: 'BUILD_STREAM', value: 'stable') ]
                 }
             }
         }
+        // This stage runs only if build is required
         stage('X0') {
             when { expression { PROPS.NEED_BUILD } }
             stages {
                 stage('PREPARE') {
                     steps {
+                        // Delete or keep packages, aptly state, etc depending on build params
                         runPart ("clean-build")
-                        runPart ("configure-build")
+                        // start containers
                         runPart ("start-containers")
+                        // login to docker early to catch login errors
                         runPart ("docker-login")
                     }
                 }
+                // populate mirror/
                 stage('DOWNLOAD') {
                     steps {
                         runPart ("download-prerequisites")
                     }
                 }
+                // build packages
                 stage('PACKAGES') {
                     when { expression { params.BUILD_PACKAGES } }
                     steps {
@@ -207,74 +248,92 @@ pipeline {
                         runPart ("publish-packages")
                     }
                 }
+                // Generate initial helm charts. We will re-generate them after
+                // building docker images, if requested in order to replace
+                // image tags by locally-built images
+                stage('HELM:initial') {
+                    steps {
+                        runPart ("build-helm-charts", IMG_PARAMS)
+                        runPart ("publish-helm-charts", IMG_PARAMS)
+                    }
+                }
+                // Build ISO & images in parallel
                 stage('X1') { parallel {
                     stage('ISO') {
                         when { expression { params.BUILD_ISO } }
-                        steps {
+                        steps { script {
                             runPart ("build-iso")
                             runPart ("publish-iso")
-                        }
+                        } }
                     } // stage('ISO')
                     stage('IMAGES') {
                         when { expression { params.BUILD_DOCKER_BASE_IMAGE || params.BUILD_DOCKER_IMAGES } }
                         stages {
                             stage('IMAGES:base') {
-                                when { expression { params.BUILD_DOCKER_BASE_IMAGE } }
+                                when { expression { ! IMAGES_FAILED && params.BUILD_DOCKER_BASE_IMAGE } }
                                 steps { script {
-                                    runPart ("build-docker-base", IMG_PARAMS)
+                                    runImagesPart ("build-docker-base")
                                 } }
                             }
                             stage('IMAGES:wheels') {
-                                when { expression { params.BUILD_DOCKER_IMAGES } }
+                                when { expression { ! IMAGES_FAILED && params.BUILD_DOCKER_IMAGES } }
                                 steps { script {
-                                    runPart ("build-wheels", IMG_PARAMS)
-                                    runPart ("publish-wheels", IMG_PARAMS)
+                                    runImagesPart ("build-wheels")
+                                    runImagesPart ("publish-wheels")
                                 } }
                             }
                             stage('IMAGES:images') {
-                                when { expression { params.BUILD_DOCKER_IMAGES } }
+                                when { expression { ! IMAGES_FAILED && params.BUILD_DOCKER_IMAGES } }
                                 steps { script {
-                                    runPart ("build-docker-images", IMG_PARAMS)
-                                    runPart ("publish-docker-images", IMG_PARAMS)
+                                    runImagesPart ("build-docker-images")
+                                    runImagesPart ("publish-docker-images")
                                 } }
                             }
                             stage('IMAGES:helm') {
-                                when { expression { params.BUILD_DOCKER_IMAGES && params.BUILD_HELM_CHARTS } }
+                                // Rebuild helm charts even if image builds failed.
+                                // This will record any images that were built sucessfully in the helm charts
+                                when { expression { params.BUILD_DOCKER_IMAGES } }
                                 steps { script {
                                     runPart ("build-helm-charts", IMG_PARAMS)
                                     runPart ("publish-helm-charts", IMG_PARAMS)
                                 } }
                             }
-                        }
+                            stage('IMAGES:symlinks') {
+                                when { expression { ! IMAGES_FAILED } }
+                                steps { script {
+                                    // copy image lists to publish root and create the "latest_docker_image_build" symlinks
+                                    // in publish and archive roots
+                                    sh ("BUILD_STATUS=success ${Constants.SCRIPTS_DIR}/create-latest-containers-symlinks.sh")
+                                } }
+                            }
+                        } // stages
                     } // stage('IMAGES')
                 } }// stage('X1')
             } // stages
 
             post {
                 always {
+                    echo "build result: ${currentBuild.result}"
                     runPart ("stop-containers")
                     notAborted {
-                        runPart ("archive-misc")
+                        runPart ("archive-misc") // archive anything we may have missed
+                        saveCurrentJenkinsBuildInfo()   // save this job's build number on disk (for publish-logs)
                     }
                 }
                 success {
+                    // copy LAST_COMMITS to archive root & update the "latest_build" symlink in
+                    // both archive and publish roots
                     sh ("BUILD_STATUS=success ${Constants.SCRIPTS_DIR}/create-latest-symlinks.sh")
+                    printBuildFooter() //  Print archive & publish URLs
+                    runPart ("publish-logs")        // publish this job's Jenkins log
                 }
-                unsuccessful {
+                unsuccessful { notAborted {
                     sh ("BUILD_STATUS=fail ${Constants.SCRIPTS_DIR}/create-latest-symlinks.sh")
-                }
+                    runPart ("publish-logs")        // publish this job's Jenkins log
+                } }
             }
         } // stage X0
     } // stages
 
-    post {
-        cleanup {
-            saveCurrentJenkinsBuildInfo()
-            notAborted {
-                runPart ("publish-logs")
-            }
-            printBuildFooter (PROPS)
-        }
-    }
 }
 

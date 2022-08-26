@@ -47,7 +47,12 @@ else
     mkdir "$BUILD_HOME/jenkins"
 fi
 
-# Create symlinks
-mkdir -p "$BUILD_HOME/$REPO_ROOT_SUBDIR" "$BUILD_HOME/$WORKSPACE_ROOT_SUBDIR"
+# Create dirs & symlinks
+mkdir -p "$BUILD_HOME/$REPO_ROOT_SUBDIR" \
+         "$BUILD_HOME/$WORKSPACE_ROOT_SUBDIR" \
+         "$BUILD_HOME/aptly" \
+         "$BUILD_HOME/mirrors" \
+         "$BUILD_HOME/docker"
+
 ln -sfn "$REPO_ROOT_SUBDIR" "$BUILD_HOME/repo"
 ln -sfn "$WORKSPACE_ROOT_SUBDIR" "$BUILD_HOME/workspace"

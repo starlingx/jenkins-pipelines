@@ -17,7 +17,16 @@ require_env BUILD_DOCKER_IMAGES_STABLE
 
 load_build_env
 
-rm -f "$BUILD_HOME"/{CHANGELOG*,LAST_COMMITS,NEED_BUILD,NO_BUILD_REQUIRED}
+find_changelog_files() {
+    find "$BUILD_HOME" -mindepth 1 -maxdepth 1 \
+        -name 'CHANGELOG*' -o \
+        -name 'LAST_COMMITS*' -o \
+        -name 'NEED_BUILD' -o \
+        -name 'NO_BUILD_REQUIRED'
+}
+
+find_changelog_files | xargs -r rm -f
+check_pipe_status
 
 (
     MY_WORKSPACE="$BUILD_HOME"
@@ -28,3 +37,26 @@ rm -f "$BUILD_HOME"/{CHANGELOG*,LAST_COMMITS,NEED_BUILD,NO_BUILD_REQUIRED}
     fi
 )
 
+if [[ -f "$BUILD_HOME/NEED_BUILD" ]] ; then
+
+    rm -f SUCCESS FAIL FAILURE
+
+    # BUILD_OUTPUT_HOME
+    mkdir -p "$BUILD_OUTPUT_HOME"
+    #   repo
+    mkdir -p "$BUILD_OUTPUT_HOME/$(dirname "$REPO_ROOT_SUBDIR")"
+    ln -sfn "$BUILD_HOME/$REPO_ROOT_SUBDIR" "$BUILD_OUTPUT_HOME/$REPO_ROOT_SUBDIR"
+    ln -sfn "$REPO_ROOT_SUBDIR" "$BUILD_OUTPUT_HOME/repo"
+    #   workspace
+    mkdir -p "$BUILD_OUTPUT_HOME/$WORKSPACE_ROOT_SUBDIR"
+    ln -sfn "$WORKSPACE_ROOT_SUBDIR" "$BUILD_OUTPUT_HOME/workspace"
+    #   mirrors
+    ln -sfn "$BUILD_HOME/mirrors" "$BUILD_OUTPUT_HOME/mirrors"
+    #   aptly
+    ln -sfn "$BUILD_HOME/aptly" "$BUILD_OUTPUT_HOME/aptly"
+    #   docker
+    ln -sfn "$BUILD_HOME/docker" "$BUILD_OUTPUT_HOME/docker"
+    # copy changelog etc files
+    find_changelog_files | xargs -r cp -v -t "$BUILD_OUTPUT_HOME"
+    check_pipe_status
+fi

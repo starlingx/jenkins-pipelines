@@ -10,11 +10,11 @@ set -e
 source $(dirname "$0")/lib/job_utils.sh
 
 load_build_env
+require_env BUILD_ISO
 
 LAT_SUBDIR="localdisk/deploy"
 
 #VERBOSE_ARG="--verbose"
-
 
 $BUILD_ISO || bail "BUILD_ISO=false, bailing out"
 
@@ -27,9 +27,7 @@ if [[ -d "${src_dir}" ]] ; then
     notice "archving $src_dir"
     mkdir -p "$dst_dir"
     safe_copy_dir $DRY_RUN_ARG $VERBOSE_ARG "${src_dir}/" "${dst_dir}/"
-    if [[ -e "${dst_dir}/deploy" ]] ; then
-        iso_files+=($(find "${dst_dir}/deploy" -mindepth 1 -maxdepth 1 -type f))
-    fi
+    iso_files+=($(find "${dst_dir}" -mindepth 1 -maxdepth 1 -type f))
 fi
 
 if [[ "${#iso_files[@]}" -gt 0 ]] ; then
