@@ -20,13 +20,16 @@ declare_env DOCKER_BASE_IMAGE
 
 load_build_env
 
-DOCKER_OS_LIST="$DOCKER_BASE_OS distroless"
+require_env DOCKER_BASE_OS
+require_env DOCKER_OS_LIST
+
 wheels_file="std/build-wheels-$DOCKER_BASE_OS-$BUILD_STREAM/stx-$DOCKER_BASE_OS-$BUILD_STREAM-wheels.tar"
 
 #require_file "$HOST_WORKSPACE/$wheels_file"
 
 declare -a cmd=(
     "./build-stx-images.sh"
+    "--os-label=$DOCKER_BASE_OS"
     "--attempts=$DOCKER_BUILD_RETRY_COUNT"
     "--stream=$BUILD_STREAM"
     "--no-pull-base"

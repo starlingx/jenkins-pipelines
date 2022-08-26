@@ -102,12 +102,6 @@ INSECURE_DOCKER_REGISTRIES="some.host.org:1234 some.other.host.org:1234"
 # sources in docker images unuseable outside of the builder pods.
 USE_POD_URLS_IN_DOCKER_IMAGES="false"
 
-# Docker base image OS
-DOCKER_BASE_OS="debian"
-
-# Docker image OS categories to build
-DOCKER_OS_LIST="debian distroless"
-
 # Base image for all docker images. If unset, we will build our own.
 DOCKER_IMAGE_BASE=
 

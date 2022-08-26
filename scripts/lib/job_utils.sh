@@ -129,6 +129,8 @@ __set_common_vars() {
     require_env TIMESTAMP
     declare_env PUBLISH_TIMESTAMP "$TIMESTAMP"
     declare_env DRY_RUN
+    DOCKER_BASE_OS="debian"
+    DOCKER_OS_LIST="debian distroless"
 
     # Set dry-run options
     if [[ "$DRY_RUN" != "false" ]] ; then
