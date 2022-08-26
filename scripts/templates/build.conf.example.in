@@ -42,6 +42,12 @@ SIGN_ISO=false      # If false, don't signe the ISO
 SIGNING_SERVER="some.host.org"
 SIGNING_USER="some_user_id"
 
+# Run this command inside the build container at the end of the build
+# Current directory will be set to $MY_WORKSPACE/export.
+# This command must leave any additional files to be published in that
+# directory.
+EXTRA_EXPORT_DIR_CMD=
+
 ##################################################
 # Build outputs
 ##################################################

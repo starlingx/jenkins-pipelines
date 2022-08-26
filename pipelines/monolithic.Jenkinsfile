@@ -308,6 +308,9 @@ pipeline {
                             }
                         } // stages
                     } // stage('IMAGES')
+                    stage('export-dir') { steps {
+                        runPart ("build-export-dir")
+                    } }
                 } }// stage('X1')
             } // stages
 

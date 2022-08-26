@@ -91,3 +91,11 @@ same_path() {
     b="$(readlink -f "$2")" || exit 1
     [[ "$a" == "$b" ]]
 }
+
+dir_is_empty() {
+    if [[ -d "$1" ]] ; then
+        local any_child
+        any_child="$(find "$1" -mindepth 1 -maxdepth 1 -print -quit)" || return 0
+        [[ -z "$any_child" ]]
+    fi
+}
