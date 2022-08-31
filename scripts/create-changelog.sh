@@ -59,4 +59,30 @@ if [[ -f "$BUILD_HOME/NEED_BUILD" ]] ; then
     # copy changelog etc files
     find_changelog_files | xargs -r cp -v -t "$BUILD_OUTPUT_HOME"
     check_pipe_status
+
+    # CONTEXT
+    (
+        set -e
+        cd "$REPO_ROOT"
+        (
+            set -e
+            echo .repo/manifests
+            repo forall -c 'echo $REPO_PATH'
+        ) | while read gitdir ; do
+            rev="$(cd "$gitdir" && git rev-parse HEAD)" || exit 1
+            echo "(cd "$gitdir" && git checkout -f ${rev})"
+        done
+        check_pipe_status
+    ) >"$BUILD_OUTPUT_HOME/CONTEXT"
+    check_pipe_status
+
+    # PUBLISH_DIR
+    mkdir -p "$PUBLISH_DIR"
+    mkdir -p "$PUBLISH_DIR/outputs"
+    cp "$BUILD_OUTPUT_HOME/CHANGELOG" "$PUBLISH_DIR/outputs/CHANGELOG.txt"
+    cp "$BUILD_OUTPUT_HOME/CONTEXT" "$PUBLISH_DIR/outputs/CONTEXT.sh"
+    if ! same_path "$BUILD_OUTPUT_ROOT" "$PUBLISH_ROOT" ; then
+        ln -s "$PUBLISH_DIR" "$BUILD_OUTPUT_HOME/publish_dir"
+    fi
+
 fi
