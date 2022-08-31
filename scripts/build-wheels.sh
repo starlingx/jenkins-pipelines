@@ -12,10 +12,12 @@ require_env BUILD_HOME
 require_env USE_DOCKER_CACHE
 require_env DRY_RUN
 require_env BUILD_STREAM stable
-require_env DOCKER_IMAGE_LIST
 require_env FORCE_BUILD_WHEELS
+declare_env DOCKER_IMAGE_LIST
 
 load_build_env
+
+bail "script not supported on Debian; bailing out"
 
 BUILD_STREAM=stable
 DOCKER_IMAGE_LIST=$(trim $(echo $DOCKER_IMAGE_LIST | sed 's/,/ /'))
