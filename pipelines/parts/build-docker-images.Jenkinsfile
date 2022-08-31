@@ -61,6 +61,7 @@ pipeline {
         always {
             notAborted {
                 sh ("${Constants.SCRIPTS_DIR}/archive-docker-images.sh")
+                sh ("${Constants.SCRIPTS_DIR}/publish-docker-images.sh")
             }
         }
         cleanup {

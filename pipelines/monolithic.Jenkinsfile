@@ -286,7 +286,6 @@ pipeline {
                                 when { expression { ! IMAGES_FAILED && params.BUILD_DOCKER_IMAGES } }
                                 steps { script {
                                     runImagesPart ("build-docker-images")
-                                    runImagesPart ("publish-docker-images")
                                 } }
                             }
                             stage('IMAGES:helm') {
