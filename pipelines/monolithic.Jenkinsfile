@@ -317,10 +317,8 @@ pipeline {
                 always {
                     echo "build result: ${currentBuild.result}"
                     runPart ("stop-containers")
-                    notAborted {
-                        runPart ("archive-misc") // archive anything we may have missed
-                        saveCurrentJenkinsBuildInfo()   // save this job's build number on disk (for publish-logs)
-                    }
+                    runPart ("archive-misc") // archive anything we may have missed
+                    saveCurrentJenkinsBuildInfo()   // save this job's build number on disk (for publish-logs)
                 }
                 success {
                     // copy LAST_COMMITS to archive root & update the "latest_build" symlink in
@@ -329,13 +327,12 @@ pipeline {
                     printBuildFooter() //  Print archive & publish URLs
                     runPart ("publish-logs")        // publish this job's Jenkins log
                 }
-                unsuccessful { notAborted {
+                unsuccessful {
                     sh ("BUILD_STATUS=fail ${Constants.SCRIPTS_DIR}/create-latest-symlinks.sh")
                     runPart ("publish-logs")        // publish this job's Jenkins log
-                } }
+                }
             }
         } // stage X0
     } // stages
 
 }
-
