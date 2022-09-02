@@ -39,6 +39,7 @@ done
 # Install source_me.sh to $BUILD_HOME
 info "creating $BUILD_HOME/source_me.sh"
 cp "$TEMPLATES_DIR/source_me.sh.in" "$BUILD_HOME/source_me.sh"
+cp "$TEMPLATES_DIR/build.conf.example.in" "$BUILD_HOME/build.conf.example"
 
 # Delete old jenkins job list
 if [[ -d "$BUILD_HOME/jenkins" ]] ; then
