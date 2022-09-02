@@ -81,8 +81,5 @@ if [[ -f "$BUILD_HOME/NEED_BUILD" ]] ; then
     mkdir -p "$PUBLISH_DIR/outputs"
     cp "$BUILD_OUTPUT_HOME/CHANGELOG" "$PUBLISH_DIR/outputs/CHANGELOG.txt"
     cp "$BUILD_OUTPUT_HOME/CONTEXT" "$PUBLISH_DIR/outputs/CONTEXT.sh"
-    if ! same_path "$BUILD_OUTPUT_ROOT" "$PUBLISH_ROOT" ; then
-        ln -s "$PUBLISH_DIR" "$BUILD_OUTPUT_HOME/publish_dir"
-    fi
 
 fi
