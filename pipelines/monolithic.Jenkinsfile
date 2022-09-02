@@ -52,7 +52,10 @@ def partJobName (name) {
 }
 
 def runPart (name, params = []) {
-    build job: partJobName (name), parameters: copyCurrentParams() + params
+    // Tell Jenkins to checkout the same commit of the sub-job's Jenkinsfile,
+    // as the current builds' Jenkinsfile's commit.
+    final gitRef = string (name: 'JENKINS_SCRIPTS_BRANCH', value: env.GIT_COMMIT)
+    build job: partJobName (name), parameters: copyCurrentParams() + [ gitRef ] + params
 }
 
 def runImagesPart (name, params = []) {
