@@ -750,3 +750,6 @@ __print_deb_release() {
     __print_deb_release_checksums "SHA512"  "sha512sum" || return 1
 }
 
+if [[ "${SHELL_XTRACE,,}" == "true" || "${SHELL_XTRACE}" == "1" ]] ; then
+    set -x
+fi

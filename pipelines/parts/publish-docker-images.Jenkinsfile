@@ -37,6 +37,9 @@ pipeline {
         booleanParam (
             name: 'DRY_RUN'
         )
+        booleanParam (
+            name: 'SHELL_XTRACE'
+        )
         string (
             name: 'BUILD_STREAM'
         )

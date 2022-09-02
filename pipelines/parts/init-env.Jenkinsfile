@@ -35,6 +35,9 @@ pipeline {
         string (
             name: 'PUBLISH_TIMESTAMP'
         )
+        booleanParam (
+            name: 'SHELL_XTRACE'
+        )
     }
     stages {
         stage ("init-env") {

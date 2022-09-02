@@ -34,6 +34,9 @@ pipeline {
         string (
             name: 'PUBLISH_TIMESTAMP'
         )
+        booleanParam (
+            name: 'SHELL_XTRACE'
+        )
     }
     stages {
         stage ("stop-containers") {

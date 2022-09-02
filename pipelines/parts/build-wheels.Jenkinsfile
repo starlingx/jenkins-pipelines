@@ -38,6 +38,9 @@ pipeline {
             name: 'DRY_RUN'
         )
         booleanParam (
+            name: 'SHELL_XTRACE'
+        )
+        booleanParam (
             name: 'USE_DOCKER_CACHE',
         )
         string (

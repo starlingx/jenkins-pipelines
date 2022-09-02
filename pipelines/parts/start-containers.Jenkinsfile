@@ -35,6 +35,9 @@ pipeline {
             name: 'PUBLISH_TIMESTAMP'
         )
         booleanParam (
+            name: 'SHELL_XTRACE'
+        )
+        booleanParam (
             name: 'REBUILD_BUILDER_IMAGES'
         )
         booleanParam (

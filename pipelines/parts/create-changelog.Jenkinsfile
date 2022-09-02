@@ -35,6 +35,9 @@ pipeline {
             name: 'PUBLISH_TIMESTAMP'
         )
         booleanParam (
+            name: 'SHELL_XTRACE'
+        )
+        booleanParam (
             name: 'FORCE_BUILD'
         )
         booleanParam (

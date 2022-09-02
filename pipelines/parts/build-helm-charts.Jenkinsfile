@@ -34,6 +34,9 @@ pipeline {
         booleanParam (
             name: 'DRY_RUN'
         )
+        booleanParam (
+            name: 'SHELL_XTRACE'
+        )
     }
     stages {
         stage ("build-helm-charts") {
