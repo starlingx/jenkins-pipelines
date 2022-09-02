@@ -9,8 +9,8 @@
 set -e
 source $(dirname "$0")/lib/job_utils.sh
 
-require_env BUILD_HOME
-require_env DRY_RUN
+require_job_env BUILD_HOME
+require_job_env DRY_RUN
 
 load_build_env
 

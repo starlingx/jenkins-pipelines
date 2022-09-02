@@ -9,7 +9,7 @@
 set -e
 source $(dirname "$0")/lib/job_utils.sh
 
-require_env BUILD_HOME
+require_job_env BUILD_HOME
 load_build_config
 
 if [[ ! -f "$BUILD_HOME/$REPO_ROOT_SUBDIR/stx-tools/import-stx" ]] ; then

@@ -10,7 +10,7 @@ set -e
 SCRIPTS_DIR="$(dirname "$0")"
 source "$SCRIPTS_DIR/lib/job_utils.sh"
 
-require_env BUILD_HOME
+require_job_env BUILD_HOME
 
 if [[ -d "$BUILD_HOME" ]] ; then
     info "creating $BUILD_HOME"

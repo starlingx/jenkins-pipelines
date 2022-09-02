@@ -9,13 +9,13 @@
 set -e
 source $(dirname "$0")/lib/job_utils.sh
 
-require_env BUILD_HOME
-require_env DRY_RUN
-require_env USE_DOCKER_CACHE
-require_env BUILD_STREAM stable
-require_env PUSH_DOCKER_IMAGES
-declare_env PUBLISH_ROOT_URL
-declare_env DOCKER_IMAGE_BASE
+require_job_env BUILD_HOME
+require_job_env DRY_RUN
+require_job_env USE_DOCKER_CACHE
+require_job_env BUILD_STREAM stable
+require_job_env PUSH_DOCKER_IMAGES
+declare_job_env PUBLISH_ROOT_URL
+declare_job_env DOCKER_IMAGE_BASE
 
 load_build_env
 
@@ -48,7 +48,7 @@ fi
 if $USE_POD_URLS_IN_DOCKER_IMAGES ; then
     cmd+=("--local")
 else
-    require_env PUBLISH_ROOT_URL
+    require_job_env PUBLISH_ROOT_URL
     cmd+=("--repo 'deb [trusted=yes check-valid-until=0] $PUBLISH_URL/inputs/packages ./'")
     cmd+=("--repo 'deb [trusted=yes check-valid-until=0] $PUBLISH_URL/outputs/std/packages ./'")
 fi

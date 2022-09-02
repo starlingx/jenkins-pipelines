@@ -9,19 +9,19 @@
 set -e
 source $(dirname "$0")/lib/job_utils.sh
 
-require_env BUILD_HOME
-require_env DRY_RUN
-require_env USE_DOCKER_CACHE
-require_env BUILD_DOCKER_BASE_IMAGE
-require_env BUILD_STREAM stable
-require_env PUSH_DOCKER_IMAGES
-declare_env DOCKER_IMAGE_LIST
-declare_env DOCKER_BASE_IMAGE
+require_job_env BUILD_HOME
+require_job_env DRY_RUN
+require_job_env USE_DOCKER_CACHE
+require_job_env BUILD_DOCKER_BASE_IMAGE
+require_job_env BUILD_STREAM stable
+require_job_env PUSH_DOCKER_IMAGES
+declare_job_env DOCKER_IMAGE_LIST
+declare_job_env DOCKER_BASE_IMAGE
 
 load_build_env
 
-require_env DOCKER_BASE_OS
-require_env DOCKER_OS_LIST
+require_job_env DOCKER_BASE_OS
+require_job_env DOCKER_OS_LIST
 
 wheels_file="std/build-wheels-$DOCKER_BASE_OS-$BUILD_STREAM/stx-$DOCKER_BASE_OS-$BUILD_STREAM-wheels.tar"
 

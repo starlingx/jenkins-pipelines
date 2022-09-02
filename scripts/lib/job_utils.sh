@@ -82,12 +82,12 @@ maybe_run() {
 }
 
 #
-# Usage: declare_env NAME [DFLT]
+# Usage: declare_job_env NAME [DFLT]
 #
 # Make sure the specified env var is defined & non-empty,
 # otherwise it to a default value.
 # Trim and export it in either case.
-declare_env() {
+declare_job_env() {
     local var="$1"
     local dflt="$2"
 
@@ -106,12 +106,12 @@ declare_env() {
 }
 
 #
-# Usage: require_env NAME [DFLT]
+# Usage: require_job_env NAME [DFLT]
 #
-# Same as declare_env, but fail & exit if the var is empty
-require_env() {
+# Same as declare_job_env, but fail & exit if the var is empty
+require_job_env() {
     local var="$1" ; shift || :
-    declare_env "$var" "$@"
+    declare_job_env "$var" "$@"
     [[ -n "${!var}" ]] || die "required variable \"$var\" is not set"
 }
 
@@ -125,10 +125,10 @@ require_file() {
 }
 
 __set_common_vars() {
-    require_env BUILD_HOME
-    require_env TIMESTAMP
-    declare_env PUBLISH_TIMESTAMP "$TIMESTAMP"
-    declare_env DRY_RUN
+    require_job_env BUILD_HOME
+    require_job_env TIMESTAMP
+    declare_job_env PUBLISH_TIMESTAMP "$TIMESTAMP"
+    declare_job_env DRY_RUN
     DOCKER_BASE_OS="debian"
     DOCKER_OS_LIST="debian distroless"
 
@@ -146,15 +146,15 @@ __set_common_vars() {
 
 __set_build_vars() {
 
-    require_env BUILD_USER
-    require_env PROJECT
-    require_env BUILD_HOME
-    require_env BUILD_OUTPUT_ROOT
-    require_env BUILD_OUTPUT_ROOT_URL
-    require_env TIMESTAMP
-    require_env PUBLISH_ROOT
-    require_env PUBLISH_ROOT_URL
-    require_env PUBLISH_TIMESTAMP
+    require_job_env BUILD_USER
+    require_job_env PROJECT
+    require_job_env BUILD_HOME
+    require_job_env BUILD_OUTPUT_ROOT
+    require_job_env BUILD_OUTPUT_ROOT_URL
+    require_job_env TIMESTAMP
+    require_job_env PUBLISH_ROOT
+    require_job_env PUBLISH_ROOT_URL
+    require_job_env PUBLISH_TIMESTAMP
 
     # Set a few additional globals
     REPO_ROOT_SUBDIR=localdisk/designer/$BUILD_USER/$PROJECT

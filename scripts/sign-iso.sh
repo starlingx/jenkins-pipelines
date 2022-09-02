@@ -9,16 +9,16 @@
 set -e
 source $(dirname "$0")/lib/job_utils.sh
 
-require_env BUILD_HOME
-require_env BUILD_ISO
+require_job_env BUILD_HOME
+require_job_env BUILD_ISO
 
 load_build_env
 
-require_env SIGN_ISO
+require_job_env SIGN_ISO
 $SIGN_ISO || bail "SIGN_ISO=false, bailing out"
 
-require_env SIGNING_SERVER
-require_env SIGNING_USER
+require_job_env SIGNING_SERVER
+require_job_env SIGNING_USER
 
 $BUILD_ISO || bail "BUILD_ISO=false, bailing out"
 $SIGN_ISO || bail "SIGN_ISO=false, bailing out"

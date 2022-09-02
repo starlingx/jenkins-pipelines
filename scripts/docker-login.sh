@@ -9,9 +9,9 @@
 set -e
 source $(dirname "$0")/lib/job_utils.sh
 
-require_env BUILD_HOME
-require_env PUSH_DOCKER_IMAGES
-declare_env DOCKER_CONFIG_FILE
+require_job_env BUILD_HOME
+require_job_env PUSH_DOCKER_IMAGES
+declare_job_env DOCKER_CONFIG_FILE
 
 load_build_env
 

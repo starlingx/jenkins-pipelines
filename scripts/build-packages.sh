@@ -8,13 +8,13 @@
 
 set -e
 source $(dirname "$0")/lib/job_utils.sh
-require_env BUILD_HOME
+require_job_env BUILD_HOME
 
-require_env BUILD_PACKAGES
-declare_env BUILD_PACKAGES_LIST
-require_env BUILD_RT
-require_env BUILD_ISO
-declare_env BUILD_PACKAGES_PARALLEL_JOBS
+require_job_env BUILD_PACKAGES
+declare_job_env BUILD_PACKAGES_LIST
+require_job_env BUILD_RT
+require_job_env BUILD_ISO
+declare_job_env BUILD_PACKAGES_PARALLEL_JOBS
 
 load_build_env
 

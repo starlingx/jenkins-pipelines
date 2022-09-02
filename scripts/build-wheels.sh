@@ -8,12 +8,12 @@
 
 set -e
 source $(dirname "$0")/lib/job_utils.sh
-require_env BUILD_HOME
-require_env USE_DOCKER_CACHE
-require_env DRY_RUN
-require_env BUILD_STREAM stable
-require_env FORCE_BUILD_WHEELS
-declare_env DOCKER_IMAGE_LIST
+require_job_env BUILD_HOME
+require_job_env USE_DOCKER_CACHE
+require_job_env DRY_RUN
+require_job_env BUILD_STREAM stable
+require_job_env FORCE_BUILD_WHEELS
+declare_job_env DOCKER_IMAGE_LIST
 
 load_build_env
 

@@ -10,9 +10,9 @@ set -e
 source $(dirname "$0")/lib/job_utils.sh
 source $(dirname "$0")/lib/retries.sh
 
-require_env BUILD_HOME
-require_env DRY_RUN
-require_env REFRESH_SOURCE
+require_job_env BUILD_HOME
+require_job_env DRY_RUN
+require_job_env REFRESH_SOURCE
 
 load_build_env
 

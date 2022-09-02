@@ -10,7 +10,7 @@ set -e
 source $(dirname "$0")/lib/job_utils.sh
 
 load_build_env
-require_env BUILD_ISO
+require_job_env BUILD_ISO
 
 LAT_SUBDIR="localdisk/deploy"
 

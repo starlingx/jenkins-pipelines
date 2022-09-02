@@ -9,14 +9,14 @@
 set -e
 source $(dirname "$0")/lib/job_utils.sh
 
-require_env BUILD_HOME
-require_env CLEAN_PACKAGES
-require_env CLEAN_REPOMGR
-require_env CLEAN_DOWNLOADS
-require_env CLEAN_DOCKER
-require_env CLEAN_ISO
-require_env IMPORT_BUILD
-declare_env IMPORT_BUILD_DIR
+require_job_env BUILD_HOME
+require_job_env CLEAN_PACKAGES
+require_job_env CLEAN_REPOMGR
+require_job_env CLEAN_DOWNLOADS
+require_job_env CLEAN_DOCKER
+require_job_env CLEAN_ISO
+require_job_env IMPORT_BUILD
+declare_job_env IMPORT_BUILD_DIR
 
 load_build_env
 

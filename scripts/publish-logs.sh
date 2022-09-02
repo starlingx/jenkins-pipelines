@@ -9,7 +9,7 @@
 set -e
 source $(dirname "$0")/lib/job_utils.sh
 
-require_env JENKINS_API_USERPASS
+require_job_env JENKINS_API_USERPASS
 
 load_build_env
 

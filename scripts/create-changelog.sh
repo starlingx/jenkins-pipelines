@@ -10,10 +10,10 @@ set -e
 source $(dirname "$0")/lib/job_utils.sh
 source $(dirname "$0")/lib/changelog_utils.sh
 
-require_env BUILD_HOME
-require_env FORCE_BUILD
-require_env BUILD_DOCKER_IMAGES_DEV
-require_env BUILD_DOCKER_IMAGES_STABLE
+require_job_env BUILD_HOME
+require_job_env FORCE_BUILD
+require_job_env BUILD_DOCKER_IMAGES_DEV
+require_job_env BUILD_DOCKER_IMAGES_STABLE
 
 load_build_env
 

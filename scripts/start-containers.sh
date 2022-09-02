@@ -9,9 +9,9 @@
 set -e
 source $(dirname "$0")/lib/job_utils.sh
 
-require_env BUILD_HOME
-require_env REBUILD_BUILDER_IMAGES
-require_env USE_DOCKER_CACHE
+require_job_env BUILD_HOME
+require_job_env REBUILD_BUILDER_IMAGES
+require_job_env USE_DOCKER_CACHE
 
 set -x
 load_build_env

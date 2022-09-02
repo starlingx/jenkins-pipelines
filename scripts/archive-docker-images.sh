@@ -9,7 +9,7 @@
 set -e
 source $(dirname "$0")/lib/job_utils.sh
 
-require_env BUILD_STREAM
+require_job_env BUILD_STREAM
 
 load_build_env
 

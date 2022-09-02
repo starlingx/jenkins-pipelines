@@ -11,7 +11,7 @@ source $(dirname "$0")/lib/job_utils.sh
 
 load_build_env
 
-declare_env EXTRA_EXPORT_DIR_CMD
+declare_job_env EXTRA_EXPORT_DIR_CMD
 
 WORKSPACE_EXPORT_DIR="$WORKSPACE_ROOT/export"
 
