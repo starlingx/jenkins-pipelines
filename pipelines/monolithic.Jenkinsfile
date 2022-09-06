@@ -304,7 +304,10 @@ pipeline {
                                 } }
                             }
                             stage('IMAGES:symlinks') {
-                                when { expression { ! IMAGES_FAILED } }
+                                // Create the symlink even if some images failed.
+                                // FIXME: remove all logic re publishing failed docker builds
+                                //        once all images have been fixed for Debian
+                                // when { expression { ! IMAGES_FAILED } }
                                 steps { script {
                                     // copy image lists to publish root and create the "latest_docker_image_build" symlinks
                                     // in publish and archive roots

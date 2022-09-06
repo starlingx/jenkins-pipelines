@@ -105,13 +105,21 @@ retag_and_push() {
 
 # build them
 lists_dir="$HOST_WORKSPACE/std/build-images"
+failed=0
 for os in $(echo $DOCKER_OS_LIST | sed 's/,/ /g') ; do
     list_file="$lists_dir/images-$os-$BUILD_STREAM-versioned.lst"
     notice "building $BUILD_STREAM $os images"
     $DRY_RUN || rm -f "$list_file"
-    stx_docker_cmd $DRY_RUN_ARG "cd \$MY_REPO/build-tools/build-docker-images && ${cmd[*]} --os=$os"
-    if $PUSH_DOCKER_IMAGES && [[ -f "$list_file" ]] ; then
-        retag_and_push "$list_file"
+    if stx_docker_cmd $DRY_RUN_ARG "cd \$MY_REPO/build-tools/build-docker-images && ${cmd[*]} --os=$os" ; then
+        if $PUSH_DOCKER_IMAGES && [[ -f "$list_file" ]] ; then
+            retag_and_push "$list_file"
+        fi
+        continue
     fi
+    failed=1
 done
 
+if [[ $failed -ne 1 ]] ; then
+    notice "one or more images failed to build, see output above"
+    exit 1
+fi
