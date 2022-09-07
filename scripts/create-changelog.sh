@@ -81,5 +81,6 @@ if [[ -f "$BUILD_HOME/NEED_BUILD" ]] ; then
     mkdir -p "$PUBLISH_DIR/outputs"
     cp "$BUILD_OUTPUT_HOME/CHANGELOG" "$PUBLISH_DIR/outputs/CHANGELOG.txt"
     cp "$BUILD_OUTPUT_HOME/CONTEXT" "$PUBLISH_DIR/outputs/CONTEXT.sh"
+    cp "$WORKSPACE_ROOT/BUILD" "$PUBLISH_DIR/outputs/BUILD_INFO.txt"
 
 fi

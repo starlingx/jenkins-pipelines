@@ -28,22 +28,15 @@ else
 fi
 
 cat >"$build_info_file" <<_END
-###
-### Wind River Cloud Platform
-###     Release $sw_version
-###
-###     Wind River Systems, Inc.
-###
-
 SW_VERSION="$sw_version"
 BUILD_TARGET="Host Installer"
 BUILD_TYPE="Formal"
 BUILD_ID="$TIMESTAMP"
 SRC_BUILD_ID="$BUILD_NUMBER"
 
-JOB="$JOB_NAME"
+JOB="$MASTER_JOB_NAME"
 BUILD_BY="$USER"
-BUILD_NUMBER="$BUILD_NUMBER"
+BUILD_NUMBER="$MASTER_BUILD_NUMBER"
 BUILD_HOST="$HOSTNAME"
 BUILD_DATE="$(date '+%F %T %z')"
 _END
