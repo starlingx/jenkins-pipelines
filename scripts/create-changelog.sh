@@ -29,9 +29,12 @@ find_changelog_files | xargs -r rm -f
 check_pipe_status
 
 (
+    set +x
+    set -e
     MY_WORKSPACE="$BUILD_HOME"
     MY_REPO_ROOT_DIR="$BUILD_HOME/$REPO_ROOT_SUBDIR"
-    set +x
+    DEPLOY_DIR="$BUILD_OUTPUT_ROOT"
+    cd "$MY_REPO_ROOT_DIR"
     if need_build ; then
         create_standard_changelogs
     fi
