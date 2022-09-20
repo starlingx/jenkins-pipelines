@@ -17,8 +17,6 @@ declare_job_env DOCKER_IMAGE_LIST
 
 load_build_env
 
-bail "script not supported on Debian; bailing out"
-
 BUILD_STREAM=stable
 DOCKER_IMAGE_LIST=$(trim $(echo $DOCKER_IMAGE_LIST | sed 's/,/ /'))
 
@@ -28,6 +26,7 @@ image_requires_wheels() {
     local builder=${parts[0]}
     local name=${parts[1]}
 
+    info "checking $1 name=$name builder=$builder"
     if [[ "$builder" != "loci" ]] ; then
         return 1
     fi
