@@ -36,28 +36,28 @@ COREUTILS_DOCKER_IMG="debian:bullseye-20220509"
 APT_UTILS_DOCKER_IMG="debian:bullseye-20220509"
 
 notice() {
-    ( set +x ; print_log -i --loud "$@" ; )
+    ( set +x ; print_log -i --notice "$@" ; )
 }
 
 info() {
-    ( set +x ; print_log -i --prefix ">>> " "$@" ; )
+    ( set +x ; print_log -i --info "$@" ; )
 }
 
 error() {
-    ( set +x ; print_log -i --loud --dump-stack --location --prefix "ERROR: " "$@" ; )
+    ( set +x ; print_log -i --error --location --dump-stack "$@" ; )
 }
 
 warn() {
-    ( set +x; print_log -i --prefix "WARNING: " --location "$@" ; )
+    ( set +x; print_log -i --warning --location --dump-stack "$@" ; )
 }
 
 die() {
-    ( set +x ; print_log -i --loud --dump-stack --location --prefix "ERROR: " "$@" ; )
+    ( set +x ; print_log -i --error --location --dump-stack "$@" ; )
     exit 1
 }
 
 bail() {
-    ( set +x ; print_log -i --prefix ">>> " "$@" ; )
+    ( set +x ; print_log -i --notice "$@" ; )
     exit 0
 }
 
