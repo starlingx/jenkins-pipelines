@@ -149,4 +149,4 @@ if [[ $failed -eq 1 ]] ; then
 fi
 
 notice "all images built successfully"
-find "$lists_dir" -mindepth 1 -maxdepth 1 -name "images-*.lst"
+find "$lists_dir" -mindepth 1 -maxdepth 1 -name "images-*.lst" -type f -not -empty
