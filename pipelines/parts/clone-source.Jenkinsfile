@@ -43,6 +43,9 @@ pipeline {
         string (
             name: 'REFRESH_SOURCE'
         )
+        text (
+            name: 'PATCH_LIST'
+        )
     }
     stages {
         stage ("clone-source") {
