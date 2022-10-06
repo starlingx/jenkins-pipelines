@@ -13,6 +13,15 @@ source $(dirname "$0")/lib/retries.sh
 require_job_env BUILD_HOME
 require_job_env DRY_RUN
 require_job_env REFRESH_SOURCE
+declare_job_env PATCH_LIST
+
+# Some jenkins versions have a bug that causes misbehavior
+# when a multi-line parameter is empty. Treat "-" as empty
+# as a workaround.
+PATCH_LIST="$(echo "$PATCH_LIST" | grep -v -E '^\s*(#.*)?$' | sed -r -e 's/^\s+//g' -e 's/\s+$//g')"
+if [[ "$PATCH_LIST" == "-" ]] ; then
+    PATCH_LIST=
+fi
 
 load_build_env
 

@@ -44,7 +44,8 @@ pipeline {
             name: 'REFRESH_SOURCE'
         )
         text (
-            name: 'PATCH_LIST'
+            name: 'PATCH_LIST',
+            defaultValue: '-'
         )
     }
     stages {

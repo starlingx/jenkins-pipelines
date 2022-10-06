@@ -202,6 +202,7 @@ pipeline {
         )
         text (
             name: 'PATCH_LIST',
+            defaultValue: '-',
             description: '''\
 <pre><code>List of Gerrit URLs to apply before running the build, one per line "[PATH] URL REF", eg:
 
