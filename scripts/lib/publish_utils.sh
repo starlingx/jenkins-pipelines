@@ -98,8 +98,7 @@ publish_file() {
 find_publish_dirs() {
     find "$PUBLISH_ROOT" -mindepth 1 -maxdepth 1 \
                          -type d \
-                         -name '[0-9][0-9][0-9][0-9]*' \
-                         -not -name "$PUBLISH_TIMESTAMP"
+                         -name '[0-9][0-9][0-9][0-9]*'
 }
 
 find_checksum_files() {
