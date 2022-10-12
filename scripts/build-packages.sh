@@ -15,6 +15,9 @@ declare_job_env BUILD_PACKAGES_LIST
 require_job_env BUILD_RT
 require_job_env BUILD_ISO
 declare_job_env BUILD_PACKAGES_PARALLEL_JOBS
+require_job_env PKG_REUSE
+declare_job_env STX_SHARED_SOURCE
+declare_job_env STX_SHARED_SOURCE
 
 load_build_env
 
@@ -40,16 +43,30 @@ success=0
 declare -a extra_args
 while [[ $count -lt $BUILD_PACKAGES_ITERATIONS ]] ; do
     extra_args=()
+    environment_args=()
 
     # Either build specific or all packages
     if [[ -n $BUILD_PACKAGES_LIST ]] ; then
-        extra_args+=("-p" "$(echo $BUILD_PACKAGES_LIST | sed 's/ /,/g')")
+        extra_args+=("--packages" "$(echo $BUILD_PACKAGES_LIST | sed 's/ /,/g')")
     else
-        extra_args+=("-a")
+        extra_args+=("--all")
+
+        if [[ $PKG_REUSE ]]; then
+            extra_args+=("--clean")
+            extra_args+=("--reuse")
+
+            if [[ -n $STX_SHARED_SOURCE ]]; then
+                environment_args+=("STX_SHARED_SOURCE=$STX_SHARED_SOURCE")
+            fi
+
+            if [[ -n $STX_SHARED_REPO ]]; then
+                environment_args+=("STX_SHARED_REPO=$STX_SHARED_REPO")
+            fi
+        fi
     fi
 
     # buld'em
-    if stx_docker_cmd $DRY_RUN_ARG $VEBOSE_ARG "build-pkgs ${parallel_args[*]} ${extra_args[*]} -b $build_types" ; then
+    if stx_docker_cmd $DRY_RUN_ARG $VEBOSE_ARG "${environment_args[*]} build-pkgs ${parallel_args[*]} ${extra_args[*]} -b $build_types" ; then
         success=1
     else
         success=0

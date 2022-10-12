@@ -191,3 +191,11 @@ PARALLEL_CMD_JOBS="12"
 # How many chroots & build-pkgs jobs to run in parallel
 # Default: 1
 #BUILD_PACKAGES_PARALLEL_JOBS=
+
+# URL of the deb-local-build and deb-local-source repos from which we
+# will pull pre-build packages if the PKG_REUSE flag is requested.
+# The following URLs are examples applicable only to the master branch.
+# Substituting a reference build local to your office would be a lot 
+# faster than pulling from cengn.
+#STX_SHARED_REPO=http://mirror.starlingx.cengn.ca/mirror/starlingx/master/debian/monolithic/latest_build/outputs/aptly/deb-local-build
+#STX_SHARED_SOURCE=http://mirror.starlingx.cengn.ca/mirror/starlingx/master/debian/monolithic/latest_build/outputs/aptly/deb-local-source

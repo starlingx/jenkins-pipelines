@@ -35,6 +35,9 @@ pipeline {
             name: 'PUBLISH_TIMESTAMP'
         )
         booleanParam (
+            name: 'PKG_REUSE'
+        )
+        booleanParam (
             name: 'DRY_RUN'
         )
         booleanParam (

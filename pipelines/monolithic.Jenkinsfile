@@ -144,6 +144,9 @@ pipeline {
             name: 'BUILD_PACKAGES_LIST'
         )
         booleanParam (
+            name: 'PKG_REUSE'
+        )
+        booleanParam (
             name: 'BUILD_ISO'
         )
         booleanParam (
