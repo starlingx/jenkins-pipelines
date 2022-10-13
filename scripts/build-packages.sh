@@ -51,7 +51,7 @@ while [[ $count -lt $BUILD_PACKAGES_ITERATIONS ]] ; do
     else
         extra_args+=("--all")
 
-        if [[ $PKG_REUSE ]]; then
+        if $PKG_REUSE ; then
             extra_args+=("--clean")
             extra_args+=("--reuse")
 
