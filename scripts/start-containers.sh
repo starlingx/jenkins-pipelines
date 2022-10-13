@@ -17,7 +17,7 @@ set -x
 load_build_env
 
 # start containers
-if $USE_DOCKER_CACHE ; then
+if $BUILDER_USE_DOCKER_CACHE ; then
     cache_opts="--cache"
 fi
 if $REBUILD_BUILDER_IMAGES ; then
