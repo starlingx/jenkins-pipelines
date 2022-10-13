@@ -51,7 +51,7 @@ while [[ $count -lt $BUILD_PACKAGES_ITERATIONS ]] ; do
     else
         extra_args+=("--all")
 
-        if $PKG_REUSE ; then
+        if $PKG_REUSE && [[ $count -eq 0 ]] ; then
             extra_args+=("--clean")
             extra_args+=("--reuse")
 
@@ -68,6 +68,7 @@ while [[ $count -lt $BUILD_PACKAGES_ITERATIONS ]] ; do
     # buld'em
     if stx_docker_cmd $DRY_RUN_ARG $VEBOSE_ARG "${environment_args[*]} build-pkgs ${parallel_args[*]} ${extra_args[*]} -b $build_types" ; then
         success=1
+        break
     else
         success=0
     fi
