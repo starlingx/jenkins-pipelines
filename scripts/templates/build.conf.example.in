@@ -46,7 +46,19 @@ SIGNING_USER="some_user_id"
 # Current directory will be set to $MY_WORKSPACE/export.
 # This command must leave any additional files to be published in that
 # directory.
+#
+# $MY_WORKSPACE/export will be copied to the publish area at the end.
 EXTRA_EXPORT_DIR_CMD=
+
+# Copy these additional files to $MY_WORKSPACE/export. This must be a
+# whitespace or comma-separated list of glob patterns. Relative path names
+# will be interpreted relative to the build output directory (ie
+# BUILD_OUTPUT_ROOT/TIMESTAMP). Source repo root can be accessed as
+# "root/cgcs-root/...". Patterns that begin with "-" refer to optional
+# files that won't cause errors when they don't exist.
+#
+# $MY_WORKSPACE/export will be copied to the publish area at the end.
+EXTRA_EXPORT_FILES=
 
 ##################################################
 # Build outputs
