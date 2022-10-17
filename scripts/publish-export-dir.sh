@@ -20,5 +20,5 @@ dst_dir="$PUBLISH_DIR"
 
 notice "copying export dir $dst_dir"
 mkdir -p "$dst_dir"
-find "$src_dir" -mindepth 1 -maxdepth 1 -exec cp -vr --dereference -t "$dst_dir" '{}' '+'
+find "$src_dir" -mindepth 1 -maxdepth 1 -exec cp -vr -t "$dst_dir" '{}' '+'
 
