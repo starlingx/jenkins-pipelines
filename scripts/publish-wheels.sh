@@ -36,6 +36,7 @@ if [[ "${#existing_wheels_files[@]}" -gt 0 ]] ; then
     notice "publish wheels files to dst_dir"
     for wheels_file in "${existing_wheels_files[@]}" ; do
         [[ -f "$wheels_file" ]] || continue
-        \cp --force --no-dereference --preserve=mode,timestamps,links -t "$dst_dir" "$wheels_file"
+        mkdir -p "$dst_dir"
+        \cp --force --no-dereference --preserve=mode,timestamps,links -v -t "$dst_dir" "$wheels_file"
     done
 fi
