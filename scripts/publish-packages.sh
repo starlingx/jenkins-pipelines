@@ -238,6 +238,7 @@ publish_aptly_public_repos() {
                         "${PUBLISH_SUBDIR}/outputs/aptly" \
         >"$checksum_files_list_file" || exit 1
 
+    create_checksum_files_meta "$checksum_files_list_file"
 
     # copy/link package files
     local aptly_repo

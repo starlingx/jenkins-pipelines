@@ -8,6 +8,17 @@
 
 CHECKSUMS_FILENAME="StxChecksums"
 
+create_checksum_files_meta () {
+    local published_checksum_files_list_file="$1"
+    local meta_file="${published_checksum_files_list_file}.meta"
+
+    if [ -f "$meta_file" ]; then
+        \rm -f "$meta_file"
+    fi
+    
+    cat "$published_checksum_files_list_file" | xargs grep -H -v '^$' > $meta_file
+}
+
 publish_file() {
     local filename="$1"
     local dst_dir="$2"
@@ -32,7 +43,12 @@ publish_file() {
     local link_created
     link_created=$(
 
-        cat "$published_checksum_files_list_file" | xargs -P $p \grep -l "$checksum " | {
+        ( if [ -f ${published_checksum_files_list_file}.meta ];
+          then 
+              grep  ":$checksum " /tmp/published_package_checksum_files.meta | cut -d ':' -f 1
+          else
+              cat "$published_checksum_files_list_file" | xargs -P $p \grep -l "^$checksum "
+          fi ) | {
             while read checksum_file ; do
                 local checksum_dir
                 checksum_dir="${checksum_file%/*}"
