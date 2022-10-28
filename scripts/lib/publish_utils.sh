@@ -24,12 +24,15 @@ publish_file() {
     local checksum
     checksum=$(sha256sum "$filename" | awk '{print $1}' ; check_pipe_status) || exit 1
 
+    local p
+    p=$(nproc)
+
     # find an existing file in $combined_checksums_file that we can
     # hardlink to
     local link_created
     link_created=$(
 
-        cat "$published_checksum_files_list_file" | {
+        cat "$published_checksum_files_list_file" | xargs -P $p \grep -l "$checksum " | {
             while read checksum_file ; do
                 local checksum_dir
                 checksum_dir="${checksum_file%/*}"
