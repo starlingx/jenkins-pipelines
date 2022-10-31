@@ -82,7 +82,7 @@ publish_file() {
                 fi
             done
         }
-        check_pipe_status || exit 1
+        [ $? -eq 0 ] || exit 1
     )
     check_pipe_status || exit 1
 
