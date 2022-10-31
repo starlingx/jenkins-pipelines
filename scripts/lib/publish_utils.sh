@@ -45,7 +45,7 @@ publish_file() {
 
         ( if [ -f ${published_checksum_files_list_file}.meta ];
           then 
-              grep  ":$checksum " /tmp/published_package_checksum_files.meta | cut -d ':' -f 1
+              grep  ":$checksum " ${published_checksum_files_list_file}.meta | cut -d ':' -f 1
           else
               cat "$published_checksum_files_list_file" | xargs -P $p \grep -l "^$checksum "
           fi ) | {
