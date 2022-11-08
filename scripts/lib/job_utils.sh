@@ -24,6 +24,9 @@ SCRIPTS_DIR="$TOP_SRC_DIR/scripts"
 # Templates directory
 TEMPLATES_DIR="${SCRIPTS_DIR}/templates"
 
+# Disable repo trace output
+export REPO_TRACE=0
+
 # When true produce less noise
 #QUIET=false
 
