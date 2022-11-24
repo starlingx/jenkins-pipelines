@@ -65,7 +65,8 @@ find_helm_apps() {
             local ptn
             for ptn in "$@" ; do
                 if fnmatch "$ptn" "$pkg" ; then
-                    local app="${pkg%-helm}"
+                    local app
+                    app="$(echo "$pkg" | sed -r 's/(-helm|-helm-fluxcd)$//g')"
                     echo "$app:$pkg"
                 fi
             done
