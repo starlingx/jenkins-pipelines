@@ -29,7 +29,7 @@ def parseProps(text) {
 def loadEnv() {
     def data = {}
     data.NEED_BUILD = false
-    data.SUPPRESS_DOCKER_IMAGE_BUILD_ERRORS = true
+    data.SUPPRESS_DOCKER_IMAGE_BUILD_ERRORS = params.SUPPRESS_DOCKER_IMAGE_BUILD_ERRORS
     ws(params.BUILD_HOME) {
         if (fileExists ("NEED_BUILD")) {
             data.NEED_BUILD = true
@@ -51,32 +51,43 @@ def partJobName (name) {
     return "/" + folder + "parts/" + name
 }
 
-def runPart (name, params = []) {
+def runPart (name, params = [], propagate = true) {
     // Tell Jenkins to checkout the same commit of the sub-job's Jenkinsfile,
     // as the current builds' Jenkinsfile's commit.
     final gitRef = string (name: 'JENKINS_SCRIPTS_BRANCH', value: env.GIT_COMMIT)
-    build job: partJobName (name), parameters: copyCurrentParams() + [ gitRef ] + params
+    return build (
+        job: partJobName (name),
+        parameters: copyCurrentParams() + [ gitRef ] + params,
+        propagate: propagate
+    )
 }
 
 def runImagesPart (name, params = []) {
-    if (!IMAGES_FAILED) {
-        final jobName = partJobName (name)
-        final res = build (
-            job: jobName,
-            parameters: copyCurrentParams() + IMG_PARAMS + params,
-            propagate: ! PROPS.SUPPRESS_DOCKER_IMAGE_BUILD_ERRORS
-        ).result
-        if (res == 'ABORTED') {
-            // FIXME: make current build ABORTED here
-            error ("child job ${jobName} aborted")
+    // Ignore docker image - related errors. In this case We
+    // prevent sub-jobs from raising exceptions and failing the
+    // current build. Instead we note when an image-related
+    // job has failed, and skip all subsequent image-related
+    // jobs.
+    if (PROPS.SUPPRESS_DOCKER_IMAGE_BUILD_ERRORS) {
+        if (!IMAGES_FAILED) {
+            final jobName = partJobName (name)
+            final res = runPart (name, IMG_PARAMS + params, false).result
+            if (res == 'ABORTED') {
+                // FIXME: make current build ABORTED here
+                error ("child job ${jobName} aborted")
+            }
+            if (res == 'SUCCESS' || res == 'UNSTABLE') {
+                return true
+            }
+            print ("*** ERROR: child job ${jobName} failed!")
+            IMAGES_FAILED = true
         }
-        if (res == 'SUCCESS' || res == 'UNSTABLE') {
-            return true
-        }
-        print ("*** ERROR: child job ${jobName} failed!")
-        IMAGES_FAILED = true
+        return false
     }
-    return false
+    // Otherwise, just call the subjob normally - ie its failure
+    // will propagate to the current build
+    runPart (name, IMG_PARAMS + params)
+    return true
 }
 
 def printBuildFooter() {
@@ -196,6 +207,10 @@ pipeline {
         )
         booleanParam (
             name: 'PUSH_DOCKER_IMAGES'
+        )
+        booleanParam (
+            name: 'SUPPRESS_DOCKER_IMAGE_BUILD_ERRORS',
+            defaultValue: false
         )
         booleanParam (
             name: 'IMPORT_BUILD'
