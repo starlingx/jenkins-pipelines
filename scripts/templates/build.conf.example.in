@@ -12,8 +12,14 @@ USER_EMAIL="davlet.panech@windriver.com"
 # Branch name, used as part of build directories & artifacts
 BUILD_BRANCH="master"
 
+# Branch name in Docker tag compatible format.  e.g. no '/' allowed
+# StarlingX release branches use r/stx.8.0 so we transform that to
+# rc-stx.8.0
+BUILD_BRANCH_FOR_IMAGE_TAG="${BUILD_BRANCH/#r\//rc-}"
+
 # Project name, must be unique for a given BUILD_USER
 PROJECT_ID="dpanech-debian"
+
 # Should be the same as PROJECT_ID, but must contain only lower-case letters,
 # digits and dashes. It will be used as the k8s namespace and as part of the
 # build tools helm chart & service IDs.
