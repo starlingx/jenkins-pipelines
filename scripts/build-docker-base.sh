@@ -23,8 +23,14 @@ if [[ -n "$DOCKER_IMAGE_BASE" ]] ; then
     bail "DOCKER_IMAGE_BASE is set, bailing out"
 fi
 
-base_image_tag="$BUILD_BRANCH-$BUILD_STREAM-$TIMESTAMP"
-base_image_latest_tag="$BUILD_BRANCH-$BUILD_STREAM-latest"
+# Backward compatibility for folks with old configs.
+# Remove, or convert to bail/die after sufficient time has passed.
+if [[ -n "BUILD_BRANCH_FOR_IMAGE_TAG" ]] ; then
+    BUILD_BRANCH_FOR_IMAGE_TAG="{BUILD_BRANCH/#r\//rc-}"
+fi
+
+base_image_tag="${BUILD_BRANCH_FOR_IMAGE_TAG=}-$TIMESTAMP"
+base_image_latest_tag="${BUILD_BRANCH_FOR_IMAGE_TAG=}-latest"
 
 declare -a cmd=(
     "./build-stx-base.sh"

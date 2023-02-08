@@ -23,6 +23,12 @@ load_build_env
 require_job_env DOCKER_BASE_OS
 require_job_env DOCKER_OS_LIST
 
+# Backward compatibility for folks with old configs.
+# Remove, or convert to bail/die after sufficient time has passed.
+if [[ -n "BUILD_BRANCH_FOR_IMAGE_TAG" ]] ; then
+    BUILD_BRANCH_FOR_IMAGE_TAG="{BUILD_BRANCH/#r\//rc-}"
+fi
+
 HOST_WORKSPACE="$BUILD_HOME/workspace"
 
 wheels_file="std/build-wheels-$DOCKER_BASE_OS-$BUILD_STREAM/stx-$DOCKER_BASE_OS-$BUILD_STREAM-wheels.tar"
@@ -36,7 +42,7 @@ declare -a cmd=(
     "--stream=$BUILD_STREAM"
     "--no-pull-base"
     "--version=$TIMESTAMP"
-    "--prefix=$BUILD_BRANCH"
+    "--prefix=${BUILD_BRANCH_FOR_IMAGE_TAG}"
     "--user=$DOCKER_REGISTRY_ORG"
     "--latest"
 )
@@ -45,7 +51,7 @@ declare -a cmd=(
 if [[ -n "$DOCKER_BASE_IMAGE" ]] ; then
     cmd+=("--base=$DOCKER_BASE_IMAGE")
 elif $BUILD_DOCKER_BASE_IMAGE ; then
-    base_image_tag="$BUILD_BRANCH-$BUILD_STREAM-$TIMESTAMP"
+    base_image_tag="${BUILD_BRANCH_FOR_IMAGE_TAG}-$TIMESTAMP"
     docker_base_image="$DOCKER_REGISTRY_ORG/stx-$DOCKER_BASE_OS:$base_image_tag"
     if [[ -n "$DOCKER_REGISTRY" ]] ; then
         docker_base_image="$DOCKER_REGISTRY/$docker_base_image"
