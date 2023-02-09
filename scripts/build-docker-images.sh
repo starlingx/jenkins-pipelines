@@ -25,8 +25,8 @@ require_job_env DOCKER_OS_LIST
 
 # Backward compatibility for folks with old configs.
 # Remove, or convert to bail/die after sufficient time has passed.
-if [[ -n "BUILD_BRANCH_FOR_IMAGE_TAG" ]] ; then
-    BUILD_BRANCH_FOR_IMAGE_TAG="{BUILD_BRANCH/#r\//rc-}"
+if [[ -z "$BUILD_BRANCH_FOR_IMAGE_TAG" ]] ; then
+    BUILD_BRANCH_FOR_IMAGE_TAG="${BUILD_BRANCH/#r\//rc-}"
 fi
 
 HOST_WORKSPACE="$BUILD_HOME/workspace"
@@ -51,7 +51,7 @@ declare -a cmd=(
 if [[ -n "$DOCKER_BASE_IMAGE" ]] ; then
     cmd+=("--base=$DOCKER_BASE_IMAGE")
 elif $BUILD_DOCKER_BASE_IMAGE ; then
-    base_image_tag="${BUILD_BRANCH_FOR_IMAGE_TAG}-$TIMESTAMP"
+    base_image_tag="${BUILD_BRANCH_FOR_IMAGE_TAG}-${BUILD_STREAM}-$TIMESTAMP"
     docker_base_image="$DOCKER_REGISTRY_ORG/stx-$DOCKER_BASE_OS:$base_image_tag"
     if [[ -n "$DOCKER_REGISTRY" ]] ; then
         docker_base_image="$DOCKER_REGISTRY/$docker_base_image"

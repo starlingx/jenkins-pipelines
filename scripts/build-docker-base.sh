@@ -25,12 +25,12 @@ fi
 
 # Backward compatibility for folks with old configs.
 # Remove, or convert to bail/die after sufficient time has passed.
-if [[ -n "BUILD_BRANCH_FOR_IMAGE_TAG" ]] ; then
-    BUILD_BRANCH_FOR_IMAGE_TAG="{BUILD_BRANCH/#r\//rc-}"
+if [[ -z "$BUILD_BRANCH_FOR_IMAGE_TAG" ]] ; then
+    BUILD_BRANCH_FOR_IMAGE_TAG="${BUILD_BRANCH/#r\//rc-}"
 fi
 
-base_image_tag="${BUILD_BRANCH_FOR_IMAGE_TAG=}-$TIMESTAMP"
-base_image_latest_tag="${BUILD_BRANCH_FOR_IMAGE_TAG=}-latest"
+base_image_tag="${BUILD_BRANCH_FOR_IMAGE_TAG=}-${BUILD_STREAM}-$TIMESTAMP"
+base_image_latest_tag="${BUILD_BRANCH_FOR_IMAGE_TAG=}-${BUILD_STREAM}-latest"
 
 declare -a cmd=(
     "./build-stx-base.sh"
