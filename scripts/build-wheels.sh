@@ -18,7 +18,7 @@ declare_job_env DOCKER_IMAGE_LIST
 load_build_env
 
 BUILD_STREAM=stable
-DOCKER_IMAGE_LIST=$(trim $(echo $DOCKER_IMAGE_LIST | sed 's/,/ /'))
+DOCKER_IMAGE_LIST=$(trim $(echo $DOCKER_IMAGE_LIST | sed 's/,,*/ /g'))
 
 image_requires_wheels() {
     local -a parts
@@ -31,7 +31,7 @@ image_requires_wheels() {
         return 1
     fi
 
-    if [[ -n "${DOCKER_IMAGE_LIST}" ]] && ! in_list "$name" "$DOCKER_IMAGE_LIST" ; then
+    if [[ -n "${DOCKER_IMAGE_LIST}" ]] && ! in_list "$name" $DOCKER_IMAGE_LIST ; then
         return 1
     fi
 
