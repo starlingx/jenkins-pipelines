@@ -138,12 +138,35 @@ DOCKER_IMAGE_BASE=
 #
 # These patterns will be matched against the names in debian_helm.inc files
 #
-# Example: HELM_CHART_PACKAGES="stx-openstack-helm" will create 2 tarballs
-# similar to:
-#   stx-openstack-1.0-1.stx.4-debian-stable-latest.tgz
-#   stx-openstack-1.0-1.stx.4-debian-stable-versioned.tgz
+# If HELM_CHART_NAME is empty we will generate a separate tarball for each
+# package.
+#
+# If HELM_CHART_NAME is not empty we will create a single tarball with files
+# from all matching packaging. In this case the order of HELM_CHART_PACKAGES
+# matters: if they provide like-named files, the last package will "win".
+#
+# Example 1
+# =========
+#   HELM_CHART_PACKAGES="stx-openstack-helm"
+#   HELM_CHART_NAME=""
+#
+#   will generate tarballs similar to:
+#
+#     stx-openstack-1.0-1.stx.4-debian-stable-latest.tgz
+#     stx-openstack-1.0-1.stx.4-debian-stable-versioned.tgz
+#
+# Example 2
+# =========
+#   HELM_CHART_PACKAGES="stx-openstack-helm custom-helmcharts"
+#   HELM_CHART_NAME="myhelmcharts"
+#
+#   will generate tarballs similar to:
+#
+#     myhelmcharts-1.0-1.stx.4-debian-stable-latest.tgz
+#     myhelmcharts-1.0-1.stx.4-debian-stable-versioned.tgz
 #
 HELM_CHART_PACKAGES=
+HELM_CHART_NAME=
 
 #
 # Space or comma-separated helm chart package names or glob patterns

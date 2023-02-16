@@ -11,6 +11,9 @@ source $(dirname "$0")/lib/job_utils.sh
 
 require_job_env BUILD_HOME
 require_job_env DRY_RUN
+declare_job_env HELM_CHART_NAME
+declare_job_env HELM_CHART_PACKAGES
+declare_job_env EXTRA_HELM_CHART_PACKAGES
 
 load_build_env
 
@@ -49,29 +52,49 @@ fnmatch() {
 }
 
 # Usage: find_helm_apps PACKAGE_NAME_PATTERNS...
-# Prints "helm_tar_name:package_name" one per line
+# Prints "helm_tar_name:package_name,package_name,..." one per line
 find_helm_apps() {
+
+    # find helm.inc files
     local inc_files_str
     inc_files_str=$(find "$BUILD_HOME/repo/cgcs-root" -name "${DOCKER_BASE_OS}_helm.inc") || return 1
     [[ -n "$inc_files_str" ]] || return 0
     local -a inc_files
     readarray -t inc_files <<<"$inc_files_str" || return 1
     [[ "${#inc_files[@]}" -gt 0 ]] || return 0
+
+    # Each helm.inc file contais a list of DEB package names with helm charts
     local helm_packages
     helm_packages=$(cat "${inc_files[@]}" | \grep -v -E '^\s*(#.*)?$' ; [[ ${PIPESTATUS[0]} -eq 0 ]]) || return 1
-    local pkg
-    (
+
+    # Hash: helm_tar_name => package_list
+    local -A app_hash
+    local ptn
+    for ptn in "$@" ; do
+        local pkg
         for pkg in $helm_packages ; do
-            local ptn
-            for ptn in "$@" ; do
-                if fnmatch "$ptn" "$pkg" ; then
-                    local app
+            if fnmatch "$ptn" "$pkg" ; then
+                local app
+                # if main helm chart name is specified, group all matching helm chart
+                # packages with the same helm char tar (app) name
+                if [[ -n "$HELM_CHART_NAME" ]] ; then
+                    app="$HELM_CHART_NAME"
+                # otherwise, create a separate helm chart tar whose name is derived
+                # from the package
+                else
                     app="$(echo "$pkg" | sed -r 's/(-helm|-helm-fluxcd)$//g')"
-                    echo "$app:$pkg"
                 fi
-            done
+                if [[ -z "${app_hash[$app]}" ]] ; then
+                    app_hash["$app"]="$pkg"
+                else
+                    app_hash["$app"]="${app_hash[$app]},$pkg"
+                fi
+            fi
         done
-    ) | sort -u
+    done
+    for app in "${!app_hash[@]}" ; do
+        echo "$app:${app_hash[$app]}"
+    done | sort -u
     [[ "${PIPESTATUS[0]}" -eq 0 ]]
 }
 
@@ -171,7 +194,7 @@ if [[ "${#image_dirs[@]}" -gt 0 && -n "${MAIN_HELM_CHARTS}" ]] ; then
 
                 for spec in ${MAIN_HELM_CHARTS} ; do
                     app="${spec%%:*}"
-                    pkg="${spec#*:}"
+                    pkgs="${spec#*:}"
 
                     cmd="build-helm-charts.sh"
                     cmd+=" --verbose"
@@ -179,7 +202,7 @@ if [[ "${#image_dirs[@]}" -gt 0 && -n "${MAIN_HELM_CHARTS}" ]] ; then
                     cmd+=" --label '${label}'"
                     cmd+=" --image-record ${image_arg}"
                     cmd+=" --app $app"
-                    cmd+=" -r $pkg"
+                    cmd+=" -r $pkgs"
                     cmd+=" 2>&1 | tee \"\$MY_WORKSPACE/std/build-helm/main-${label}.log\""
                     cmd+=" ; [[ \${PIPESTATUS[0]} -eq 0 ]]"
                     notice "building primary helm chart $app ($label)"
@@ -194,12 +217,12 @@ fi
 # all other helm charts: extract them from DEBs w/o replacing image tags
 for spec in $EXTRA_HELM_CHARTS ; do
     app="${spec%%:*}"
-    pkg="${spec#*:}"
+    pkgs="${spec#*:}"
     cmd="build-helm-charts.sh"
     cmd+=" --verbose"
     cmd+=" --os $DOCKER_BASE_OS"
     cmd+=" --app $app"
-    cmd+=" -r $pkg"
+    cmd+=" -r $pkgs"
     cmd+=" 2>&1 | tee \"\$MY_WORKSPACE/std/build-helm/$app.log\""
     notice "building extra helm chart $app"
     build_helm_charts "$cmd" || exit 1
