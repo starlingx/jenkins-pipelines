@@ -164,6 +164,9 @@ pipeline {
             name: 'BUILD_ISO'
         )
         booleanParam (
+            name: 'POST_ISO_SIGNING'
+        )
+        booleanParam (
             name: 'BUILD_RT'
         )
         booleanParam (

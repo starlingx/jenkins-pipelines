@@ -43,6 +43,9 @@ pipeline {
         booleanParam (
             name: 'BUILD_ISO'
         )
+        booleanParam (
+            name: 'POST_ISO_SIGNING'
+        )
     }
     stages {
         stage ("build-iso") {
@@ -51,6 +54,7 @@ pipeline {
             }
         }
         stage ("sign-iso") {
+            when { expression { params.POST_ISO_SIGNING } }
             steps {
                 sh ("${Constants.SCRIPTS_DIR}/sign-iso.sh")
             }

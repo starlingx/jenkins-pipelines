@@ -39,6 +39,14 @@ while [[ "$(stx control status | grep -i running | wc -l)" -lt 6 ]] ; do
 done
 stx control status
 
+# Add ssh access key to signing server
+if [ -f ~/.ssh/id_rsa ]; then
+    notice "Registering signing server access key"
+    stx control keys-add --key-type=signing-server --key=~/.ssh/id_rsa
+else
+    notice "Signing server access key not found"
+fi
+
 # finish setup
 stx build prepare
 
