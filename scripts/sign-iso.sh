@@ -14,30 +14,39 @@ require_job_env BUILD_ISO
 
 load_build_env
 
-require_job_env SIGN_ISO
-$SIGN_ISO || bail "SIGN_ISO=false, bailing out"
-
-require_job_env SIGNING_SERVER
-require_job_env SIGNING_USER
+require_job_env SIGN_ISO_FORMAL
 
 $BUILD_ISO || bail "BUILD_ISO=false, bailing out"
-$SIGN_ISO || bail "SIGN_ISO=false, bailing out"
-[[ -n "$SIGNING_SERVER" ]] || bail "SIGNING_SERVER is empoty, bailing out"
 
 sign_iso() {
     local iso_file="$1"
-    (
-        export MY_REPO=$REPO_ROOT/cgcs-root
-        export MY_WORKSPACE=$WORKSPACE_ROOT
-        export PATH=$MY_REPO/build-tools:$PATH:/usr/local/bin
-        sig_file="${iso_file%.iso}.sig"
-        maybe_run rm -f "$sig_file"
-        maybe_run sign_iso_formal.sh "$iso_file" || die "failed to sign ISO"
-        if ! $DRY_RUN ; then
-            [[ -f "$sig_file" ]] || die "failed to sign ISO"
-            info "created signature $sig_file"
-        fi
-    )
+    local sig_file="${iso_file%.iso}.sig"
+
+    # Job is configured to sign the ISO with formal keys
+    if $SIGN_ISO_FORMAL ; then
+        [[ -n "$SIGNING_SERVER" ]] || die "SECUREBOOT_FORMAL requires SIGNING_SERVER"
+        (
+            export MY_REPO=$REPO_ROOT/cgcs-root
+            export MY_WORKSPACE=$WORKSPACE_ROOT
+            export PATH=$MY_REPO/build-tools:$PATH:/usr/local/bin
+            export SIGNING_SERVER
+            export SIGNING_USER
+            maybe_run rm -f "$sig_file"
+            maybe_run sign_iso_formal.sh "$iso_file" || die "failed to sign ISO"
+            if ! $DRY_RUN ; then
+                [[ -f "$sig_file" ]] || die "failed to sign ISO"
+                info "created signature $sig_file"
+            fi
+        )
+        exit 0
+    fi
+
+    # ISO is already signed with developer keys - make sure .sig file exists
+    info "skipping formal ISO signing because it's already signed with developer key"
+    if ! $DRY_RUN ; then
+        [[ -f "$sig_file" ]] || die "$sig_file: file not found"
+        info "using existing ISO signature $sig_file"
+    fi
 }
 
 

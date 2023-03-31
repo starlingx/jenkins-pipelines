@@ -182,6 +182,39 @@ __set_build_vars() {
     else
         PARALLEL=
     fi
+
+    # Validate & set defaults for ISO & secureboot options
+
+    # SIGN_ISO_FORMAL was spelled as SIGN_ISO in the past
+    if [[ -n "$SIGN_ISO" ]] ; then
+        warn "SIGN_ISO is deprecated, please use SIGN_ISO_FORMAL instead"
+    fi
+    if [[ -z "$SIGN_ISO_FORMAL" ]] ; then
+        if [[ -n "$SIGN_ISO" ]] ; then
+            SIGN_ISO_FORMAL="$SIGN_ISO"
+        elif [[ -n "$SIGNING_SERVER" ]] ; then
+            SIGN_ISO_FORMAL="true"
+        else
+            SIGN_ISO_FORMAL="false"
+        fi
+        warn "SIGN_ISO_FORMAL is missing, assuming \"$SIGN_ISO_FORMAL\""
+    fi
+    if [[ "$SIGN_ISO_FORMAL" != "true" && "$SIGN_ISO_FORMAL" != "false" ]] ; then
+        die "SIGN_ISO_FORMAL must be \"true\" or \"false\""
+    fi
+
+    # SECUREBOOT_FORMAL
+    if [[ -z "$SECUREBOOT_FORMAL" ]] ; then
+        if [[ -n "$SIGNING_SERVER" ]] ; then
+            SECUREBOOT_FORMAL="true"
+        else
+            SECUREBOOT_FORMAL="false"
+        fi
+        warn "SECUREBOOT_FORMAL is missing, assuming \"$SECUREBOOT_FORMAL\""
+    elif [[ "$SECUREBOOT_FORMAL" != "true" && "$SECUREBOOT_FORMAL" != "false" ]] ; then
+        die "SECUREBOOT_FORMAL must be \"true\" or \"false\""
+    fi
+
 }
 
 __started_by_jenkins() {
