@@ -43,10 +43,18 @@ BUILD_PACKAGES_ITERATIONS=3
 DEBIAN_SNAPSHOT_BASE="http://https://snapshot.debian.org/archive/debian"
 DEBIAN_SECURITY_SNAPSHOT_BASE="https://snapshot.debian.org/archive/debian-security"
 
-# ISO sigining
-SIGN_ISO=false      # If false, don't signe the ISO
+# Signing server for formal ISO and secureboot signing (see below)
 SIGNING_SERVER="some.host.org"
 SIGNING_USER="some_user_id"
+
+# Sign ISO with a key controlled by $SIGNING_SERVER
+# If false, ISO will be signed with developer key in
+#   cgcs-root/build-tools/signing/dev-private-key.pem
+SIGN_ISO_FORMAL=true
+
+# Sign kernel-related packages with a key & cert controlled by
+# $SIGNING_SERVER. When "false", don't add secureboot signatures.
+SECUREBOOT_FORMAL=true
 
 # Run this command inside the build container at the end of the build
 # Current directory will be set to $MY_WORKSPACE/export.
