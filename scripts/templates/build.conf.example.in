@@ -97,6 +97,44 @@ PUBLISH_ROOT_URL="http://$(hostname -f):8088${PUBLISH_ROOT}"
 PUBLISH_SUBDIR="export"            # may be empty
 PUBLISH_LATEST_LINK=false          # create latest symlink?
 
+#
+# Archiving of some of the following directories is handled specially:
+#   aptly
+#   docker
+#   mirrors
+#
+# This parameter determines how to archive them:
+#
+#   checksum-hardlink
+#       Look for identical files in older builds' outputs and link
+#       them. Create a single StxChecksums file at the top level of the
+#       destination directory, containing each file's checksum and stat
+#       properties. Search for link candidates in older builds' outputs
+#       by looking for StxChecksums files there.
+#       This option is the default.
+#
+#   checksum-copy
+#       Copy the files and create a single StxChecksums file at top level
+#       of the destination directory
+#
+#   top-symlink
+#       Create a symlink in $BUILD_OUTPUT_HOME that points
+#       back to $BUILD_HOME.
+#
+# This parameter may also contain a list of directory:method pairs to
+# use a different archiving method for each directory.
+#
+# Examples:
+# ========
+#
+#   # hardlink all dirs
+#   ARCHIVE_BIG_DIRS="checksum-hardlink"  # same method for all dirs
+#
+#   # hardlink all dirs, but symlink "mirrors"
+#   ARCHIVE_BIG_DIRS="checksum-hardlink mirrors:top-symlink"
+#
+#ARCHIVE_BIG_DIRS="checksum-hardlink"
+
 ##################################################
 # Docker configuration
 ##################################################

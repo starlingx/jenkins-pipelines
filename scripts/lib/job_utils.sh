@@ -309,12 +309,23 @@ parse_docker_registry() {
 #   /localdisk/designer/$USER ro                   # read-only
 #   /localdisk/loadbuild/$USER ro                  # read-only
 #   /localdisk/designer/$USER/$PROJECT             # read/write ie BUILD_HOME
-#   /localdisk/loadbuild/$USER/$PROJECT/$TIMESTAMP # read/write ie BUILD_OUTPUT_ROOT
+#   /localdisk/loadbuild/$USER/$PROJECT/$TIMESTAMP # read/write ie BUILD_OUTPUT_HOME
+#
+# With "--writeable-archive-root" the last entry above is replaced with
+#   /localdisk/loadbuild/$USER/$PROJECT            # read/write ie BUILD_OUTPUT_ROOT
+#
+# This is required in order to create hardlinks between files under
+# different $TIMESTAMP's
 #
 __get_safe_dirs() {
     require_env TIMESTAMP
     require_env USER
     local root norm_root
+    local writeable_archive_root="no"
+
+    if [[ "$1" == "--writeable-archive-root" ]] ; then
+        writeable_archive_root="yes"
+    fi
 
     # designer & loadbuild roots
     for root in ${DESIGNER_ROOTS/:/ } ${LOADBUILD_ROOTS/:/ } ; do
@@ -374,12 +385,16 @@ __get_safe_dirs() {
             error -i --dump-stack "invalid BUILD_OUTPUT_ROOT"
             return 1
         fi
-        echo "$out_root/$TIMESTAMP"
+        if [[ "$writeable_archive_root" == "yes" ]] ; then
+            echo "$out_root"
+        else
+            echo "$out_root/$TIMESTAMP"
+        fi
     ) || return 1
 }
 
 #
-# Usage: __ensure_host_path_readable_in_priv_container PATHS...
+# Usage: __ensure_host_path_readable_in_priv_container [--writeable-archive-root] PATHS...
 #
 # Make sure each host PATH can be read in a privileged container,
 # ie anything under
@@ -389,7 +404,12 @@ __get_safe_dirs() {
 __ensure_host_path_readable_in_priv_container() {
     # safe roots
     local safe_roots_str
-    safe_roots_str="$(__get_safe_dirs | sed -r 's/\s+ro$//' ; check_pipe_status)" || return 1
+    local safe_dirs_args=()
+    if [[ "$1" == "--writeable-archive-root" ]] ; then
+        safe_dirs_args+=("$1")
+        shift
+    fi
+    safe_roots_str="$(__get_safe_dirs "${safe_dirs_args[@]}" | sed -r 's/\s+ro$//' ; check_pipe_status)" || return 1
     local -a safe_roots
     readarray -t safe_roots <<<"$safe_roots_str" || return 1
 
@@ -418,7 +438,7 @@ __ensure_host_path_readable_in_priv_container() {
 }
 
 #
-# Usage: __ensure_host_path_writable_in_priv_container PATHS...
+# Usage: __ensure_host_path_writable_in_priv_container [--writeable-archive-root] PATHS...
 #
 # Make sure a host path is OK to write in a privileged container,
 # ie any path under BUILD_OUTPUT_ROOT
@@ -426,7 +446,12 @@ __ensure_host_path_readable_in_priv_container() {
 __ensure_host_path_writable_in_priv_container() {
     # safe roots that don't end with " ro"
     local safe_roots_str
-    safe_roots_str="$(__get_safe_dirs | grep -v -E '\s+ro$' ; check_pipe_status)" || return 1
+    local safe_dirs_args=()
+    if [[ "$1" == "--writeable-archive-root" ]] ; then
+        safe_dirs_args+=("$1")
+        shift
+    fi
+    safe_roots_str="$(__get_safe_dirs "${safe_dirs_args[@]}" | grep -v -E '\s+ro$' ; check_pipe_status)" || return 1
     local -a safe_roots
     readarray -t safe_roots <<<"$safe_roots_str" || return 1
 
@@ -455,21 +480,31 @@ __ensure_host_path_writable_in_priv_container() {
 }
 
 #
-# Usage: __safe_docker_run [--dry-run] <DOCKER RUN OPTIONS>
+# Usage: __safe_docker_run [--dry-run] [--writeable-archive-root] <DOCKER RUN OPTIONS>
 #
 safe_docker_run() {
     local dry_run=0
     local dry_run_prefix
-    if [[ "$1" == "--dry-run" ]] ; then
-        dry_run=1
-        dry_run_prefix="(dry_run) "
-        shift || true
-    fi
+    while [[ "$#" -gt 0 ]] ; do
+        if [[ "$1" == "--dry-run" ]] ; then
+            dry_run=1
+            dry_run_prefix="(dry_run) "
+            shift || true
+            continue
+        fi
+        if [[ "$1" == "--writeable-archive-root" ]] ; then
+            safe_dirs_args+=("$1")
+            shift || true
+            continue
+        fi
+        break
+    done
 
     # construct mount options
     local -a mount_opts
     local safe_dirs_str
-    safe_dirs_str="$(__get_safe_dirs)" || return 1
+    safe_dirs_str="$(__get_safe_dirs "${safe_dirs_args[@]}")" || return 1
+    local dir flags
     while read dir flags ; do
         [[ -d "$dir" ]] || continue
         local mount_str="type=bind,src=$dir,dst=$dir"
@@ -506,6 +541,7 @@ safe_docker_run() {
 #                 [--include PATTERN]
 #                 [--delete]
 #                 [--chown USER:GROUP]
+#                 [--writeable-archive-root]
 #                 [--dry-run]
 #                 [-v | --verbose]
 #                 SRC_DIR... DST_DIR
@@ -517,9 +553,10 @@ Usage: ${FUNCNAME[0]} [OPTIONS...] SRC_DIR... DST_DIR
     # parse command line
     local opts
     local -a rsync_opts
+    local -a safe_dirs_args
     local user_group
     local dry_run_arg=
-    opts=$(getopt -n "${FUNCNAME[0]}" -o "v" -l exclude:,include:,delete,chown:,dry-run,verbose -- "$@")
+    opts=$(getopt -n "${FUNCNAME[0]}" -o "v" -l exclude:,include:,delete,chown:,--writeable-archive-root,dry-run,verbose -- "$@")
     [[ $? -eq 0 ]] || return 1
     eval set -- "${opts}"
     while true ; do
@@ -543,6 +580,10 @@ Usage: ${FUNCNAME[0]} [OPTIONS...] SRC_DIR... DST_DIR
         --chown)
             user_group="$2"
             shift 2
+            ;;
+        --writeable-archive-root)
+            safe_dirs_args+=("$1")
+            shift
             ;;
         -v | --verbose)
             rsync_opts+=("--verbose")
@@ -580,11 +621,11 @@ Usage: ${FUNCNAME[0]} [OPTIONS...] SRC_DIR... DST_DIR
     done
 
     # make sure all dirs are readable
-    __ensure_host_path_readable_in_priv_container "$@" || return 1
+    __ensure_host_path_readable_in_priv_container "${safe_dirs_args[@]}" "$@" || return 1
 
     # if dst_dir exists, it must be writable
     if [[ -d "${dst_dir}" ]] ; then
-        __ensure_host_path_writable_in_priv_container "$dst_dir" || return 1
+        __ensure_host_path_writable_in_priv_container "${safe_dirs_args[@]}" "$dst_dir" || return 1
     # dst_dir doesn't exist, but there are multiple sources
     elif [[ "${#src_dirs[@]}" -gt 1 ]] ; then
         error "$dst_dir: does not exist or not a directory"
@@ -593,7 +634,7 @@ Usage: ${FUNCNAME[0]} [OPTIONS...] SRC_DIR... DST_DIR
     # parent, but rename it to basename(dst_dir). This is how "cp" behaves.
     else
         src_dirs=("${src_dirs[0]%/}/")
-        __ensure_host_path_writable_in_priv_container "$dst_dir" || return 1
+        __ensure_host_path_writable_in_priv_container "${safe_dirs_args[@]}" "$dst_dir" || return 1
     fi
 
     # --chown: resolve USER:GROUP to UID:GID
@@ -636,18 +677,24 @@ Usage: ${FUNCNAME[0]} [OPTIONS...] SRC_DIR... DST_DIR
 safe_rm() {
     local usage_msg="
 Usage: ${FUNCNAME[0]} [OPTIONS...] PATHS...
+     --writeable-archive-root
      --dry-run
   -v,--verbose
 "
     # parse command line
     local opts
+    local -a safe_dirs_args
     local -a rm_opts
     local -a rm_cmd=("rm")
-    opts=$(getopt -n "${FUNCNAME[0]}" -o "v" -l dry-run,verbose -- "$@")
+    opts=$(getopt -n "${FUNCNAME[0]}" -o "v" -l writeable-archive-root,dry-run,verbose -- "$@")
     [[ $? -eq 0 ]] || return 1
     eval set -- "${opts}"
     while true ; do
         case "$1" in
+        --writeable-archive-root)
+            safe_dirs_args+=("$1")
+            shift
+            ;;
         --dry-run)
             rm_cmd=("echo" "(dry run)" "rm")
             shift
@@ -675,7 +722,7 @@ Usage: ${FUNCNAME[0]} [OPTIONS...] PATHS...
     fi
 
     # make sure all paths are writeable
-    __ensure_host_path_writable_in_priv_container "$@"
+    __ensure_host_path_writable_in_priv_container "${safe_dirs_args[@]}" "$@"
 
     # run rsync in docker
     rm_opts+=(--one-file-system --preserve-root --recursive --force)
@@ -692,6 +739,7 @@ Usage: ${FUNCNAME[0]} [OPTIONS...] PATHS...
 safe_chown() {
     local usage_msg="
 Usage: ${FUNCNAME[0]} [OPTIONS...] USER[:GROUP] PATHS...
+     --writeable-archive-root
      --dry-run
   -v,--verbose
   -R,--recursive
@@ -699,8 +747,9 @@ Usage: ${FUNCNAME[0]} [OPTIONS...] USER[:GROUP] PATHS...
     # parse command line
     local cmd_args
     local dry_run_arg
+    local -a safe_dirs_args
     local -a cmd=("chown")
-    opts=$(getopt -n "${FUNCNAME[0]}" -o "vR" -l dry-run,verbose,recursive -- "$@")
+    opts=$(getopt -n "${FUNCNAME[0]}" -o "vR" -l dry-run,verbose,recursive,writeable-archive-root -- "$@")
     [[ $? -eq 0 ]] || return 1
     eval set -- "${opts}"
     while true ; do
@@ -715,6 +764,10 @@ Usage: ${FUNCNAME[0]} [OPTIONS...] USER[:GROUP] PATHS...
             ;;
         -R | --recursive)
             cmd_args+=("--recursive")
+            shift
+            ;;
+        --writeable-archive-root)
+            safe_dirs_args+=("$1")
             shift
             ;;
         --)
@@ -736,7 +789,7 @@ Usage: ${FUNCNAME[0]} [OPTIONS...] USER[:GROUP] PATHS...
     fi
     local user_group="$1" ; shift
 
-    __ensure_host_path_writable_in_priv_container "$@"
+    __ensure_host_path_writable_in_priv_container "${safe_dirs_args[@]}" "$@"
 
     # resolve USER:GROUP to UID:GID
     local uid_gid

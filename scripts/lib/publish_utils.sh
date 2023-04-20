@@ -121,6 +121,7 @@ find_publish_dirs() {
 }
 
 find_checksum_files() {
+    local dir subdir
     find_publish_dirs | while read dir ; do
         for subdir in "$@" ; do
             if [[ -d "$dir/$subdir" ]] ; then
