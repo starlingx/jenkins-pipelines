@@ -116,7 +116,7 @@ set -e
 if [[ "$CHECKSUM_FILES_LIST_FILE" ]] ; then
     echo $'\n## Combining checksum lists into one' >&2
     combined_checksums_file="$TMP_DIR/combined_checksums.list"
-    while read checksums_file ; do
+    while read -r checksums_file ; do
         # skip empty lines and comments
         if echo "$checksums_file" | grep -E '^\s*(#.*)$' ; then
             continue
@@ -180,7 +180,7 @@ other_list_file="$TMP_DIR/other.list"
 # create directories
 #
 echo $'\n## Creating directories: '"$DST_DIR" >&2
-while read line ; do
+while read -r line ; do
     [[ -n "$line" ]] || continue
     name="${line##*name=}"
     mode="$(echo "$line" | sed -n -r 's#.*mode=([0-9]+).*#\1#p')"
@@ -215,7 +215,7 @@ else
     DST_CHECKSUMS_FD=1
 fi
 # read the list of regular files
-while read line ; do
+while read -r line ; do
     [[ -n "$line" ]] || continue
 
     # source file name relative to SRC_DIR
@@ -258,7 +258,7 @@ while read line ; do
             (
                 # As we read previosuly-archived files properties from StxChecksums,
                 # make sure they have not changed compared to the actual files on disk.
-                while read ref_checksum ref_name ref_size ref_mtime ref_dev ref_inode ref_path x_rest ; do
+                while read -r ref_checksum ref_name ref_size ref_mtime ref_dev ref_inode ref_path x_rest ; do
                     [[ -f "$ref_path" ]] || continue
                     # read on-disk file properties
                     ref_stat=($(stat -c '%s %Y %u %g %#04a' "$ref_path" || true))
@@ -335,7 +335,7 @@ done <"$regfile_list_file" >&$DST_CHECKSUMS_FD
 # copy special files
 #
 echo  $'\n## Copying special files: '"$DST_DIR" >&2
-while read line ; do
+while read -r line ; do
     [[ -n "$line" ]] || continue
     name="${line##*name=}"
     type="$(echo "$line" | sed 's#^type=\(.\) .*#\1#g')"
