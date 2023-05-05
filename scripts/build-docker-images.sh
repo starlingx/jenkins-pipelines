@@ -16,7 +16,7 @@ require_job_env BUILD_DOCKER_BASE_IMAGE
 require_job_env BUILD_STREAM stable
 require_job_env PUSH_DOCKER_IMAGES
 declare_job_env DOCKER_IMAGE_LIST
-declare_job_env DOCKER_BASE_IMAGE
+declare_job_env DOCKER_IMAGE_BASE
 
 load_build_env
 
@@ -40,7 +40,6 @@ declare -a cmd=(
     "--os-label=$DOCKER_BASE_OS"
     "--attempts=$DOCKER_BUILD_RETRY_COUNT"
     "--stream=$BUILD_STREAM"
-    "--no-pull-base"
     "--version=$TIMESTAMP"
     "--prefix=${BUILD_BRANCH_FOR_IMAGE_TAG}"
     "--user=$DOCKER_REGISTRY_ORG"
@@ -48,8 +47,8 @@ declare -a cmd=(
 )
 
 # Base image provided by build parameter
-if [[ -n "$DOCKER_BASE_IMAGE" ]] ; then
-    cmd+=("--base=$DOCKER_BASE_IMAGE")
+if [[ -n "$DOCKER_IMAGE_BASE" ]] ; then
+    cmd+=("--base=$DOCKER_IMAGE_BASE")
 elif $BUILD_DOCKER_BASE_IMAGE ; then
     base_image_tag="${BUILD_BRANCH_FOR_IMAGE_TAG}-${BUILD_STREAM}-$TIMESTAMP"
     docker_base_image="$DOCKER_REGISTRY_ORG/stx-$DOCKER_BASE_OS:$base_image_tag"
@@ -57,6 +56,7 @@ elif $BUILD_DOCKER_BASE_IMAGE ; then
         docker_base_image="$DOCKER_REGISTRY/$docker_base_image"
     fi
     cmd+=("--base=$docker_base_image")
+    cmd+=("--no-pull-base")
 fi
 
 if [[ -n "$DOCKER_REGISTRY" ]] ; then
