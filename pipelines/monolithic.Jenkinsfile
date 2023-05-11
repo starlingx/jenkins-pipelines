@@ -313,6 +313,7 @@ or with paths relative to repo root:
                         steps { script {
                             runPart ("build-iso")
                             runPart ("publish-iso")
+                            sh ("BUILD_STATUS=success ${Constants.SCRIPTS_DIR}/create-latest-iso-symlinks.sh")
                         } }
                     } // stage('ISO')
                     stage('IMAGES') {
