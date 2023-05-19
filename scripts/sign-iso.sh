@@ -8,6 +8,7 @@
 
 set -e
 source $(dirname "$0")/lib/job_utils.sh
+source $(dirname "$0")/lib/retries.sh
 
 require_job_env BUILD_HOME
 require_job_env BUILD_ISO
@@ -15,6 +16,8 @@ require_job_env BUILD_ISO
 load_build_env
 
 require_job_env SIGN_ISO_FORMAL
+require_job_env SIGN_MAX_ATTEMPTS
+require_job_env SIGN_BACKOFF_DELAY
 
 $BUILD_ISO || bail "BUILD_ISO=false, bailing out"
 
@@ -32,12 +35,14 @@ sign_iso() {
             export SIGNING_SERVER
             export SIGNING_USER
             maybe_run rm -f "$sig_file"
-            maybe_run sign_iso_formal.sh "$iso_file" || die "failed to sign ISO"
+            if ! maybe_run with_retries -d "$SIGN_BACKOFF_DELAY" "$SIGN_MAX_ATTEMPTS" sign_iso_formal.sh "$iso_file" ; then
+                die "failed to sign ISO"
+            fi
             if ! $DRY_RUN ; then
                 [[ -f "$sig_file" ]] || die "failed to sign ISO"
                 info "created signature $sig_file"
             fi
-        )
+        ) || exit 1
         return 0
     fi
 

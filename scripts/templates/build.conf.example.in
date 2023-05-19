@@ -56,6 +56,11 @@ SIGN_ISO_FORMAL=true
 # $SIGNING_SERVER. When "false", don't add secureboot signatures.
 SECUREBOOT_FORMAL=true
 
+# How many times to retry & sleep between retries, when accessing
+# signing server
+SIGN_MAX_ATTEMPTS=3
+SIGN_BACKOFF_DELAY=10
+
 # Run this command inside the build container at the end of the build
 # Current directory will be set to $MY_WORKSPACE/export.
 # This command must leave any additional files to be published in that

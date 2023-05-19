@@ -215,6 +215,9 @@ __set_build_vars() {
         die "SECUREBOOT_FORMAL must be \"true\" or \"false\""
     fi
 
+    declare_job_env SIGN_MAX_ATTEMPTS 3
+    declare_job_env SIGN_BACKOFF_DELAY 10
+
 }
 
 __started_by_jenkins() {
