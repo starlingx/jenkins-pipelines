@@ -8,6 +8,7 @@
 
 set -e
 source $(dirname "$0")/lib/job_utils.sh
+source $(dirname "$0")/lib/retries.sh
 
 require_job_env BUILD_HOME
 require_job_env DRY_RUN
@@ -39,6 +40,7 @@ declare -a cmd=(
     "./build-stx-images.sh"
     "--os-label=$DOCKER_BASE_OS"
     "--attempts=$DOCKER_BUILD_RETRY_COUNT"
+    "--retry-delay=$DOCKER_BUILD_RETRY_DELAY"
     "--stream=$BUILD_STREAM"
     "--version=$TIMESTAMP"
     "--prefix=${BUILD_BRANCH_FOR_IMAGE_TAG}"
@@ -105,7 +107,7 @@ retag_and_push() {
             for reg_prefix in $EXTRA_REGISTRY_PREFIX_LIST ; do
                 local dst_img="$(echo "${reg_prefix}/$base_img" | sed 's!//*!/!g')"
                 stx_docker_cmd $DRY_RUN_ARG "docker tag $src_img $dst_img"
-                stx_docker_cmd $DRY_RUN_ARG "docker push $dst_img"
+                with_retries -d "$DOCKER_BUILD_RETRY_DELAY" "$DOCKER_BUILD_RETRY_COUNT" stx_docker_cmd $DRY_RUN_ARG "docker push $dst_img"
             done
         done
     fi

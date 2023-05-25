@@ -217,6 +217,8 @@ __set_build_vars() {
 
     declare_job_env SIGN_MAX_ATTEMPTS 3
     declare_job_env SIGN_BACKOFF_DELAY 10
+    declare_job_env DOCKER_BUILD_RETRY_COUNT 3
+    declare_job_env DOCKER_BUILD_RETRY_DELAY 30
 
 }
 

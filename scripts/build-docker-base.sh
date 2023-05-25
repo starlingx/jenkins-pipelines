@@ -8,6 +8,7 @@
 
 set -e
 source $(dirname "$0")/lib/job_utils.sh
+source $(dirname "$0")/lib/retries.sh
 
 require_job_env BUILD_HOME
 require_job_env DRY_RUN
@@ -37,6 +38,7 @@ declare -a cmd=(
     "--os=$DOCKER_BASE_OS"
     "--version=$base_image_tag"
     "--attempts=$DOCKER_BUILD_RETRY_COUNT"
+    "--retry-delay=$DOCKER_BUILD_RETRY_DELAY"
     "--stream=$BUILD_STREAM"
     "--user=$DOCKER_REGISTRY_ORG"
     "--latest"
@@ -72,7 +74,7 @@ stx_docker_cmd $DRY_RUN_ARG "cd \$MY_REPO/build-tools/build-docker-images && ${c
 if $PUSH_DOCKER_IMAGES ; then
     for reg in $EXTRA_REGISTRY_PREFIX_LIST ; do
         stx_docker_cmd $DRY_RUN_ARG "docker tag $DOCKER_REGISTRY/$DOCKER_REGISTRY_ORG/stx-$DOCKER_BASE_OS:$base_image_tag $reg/stx-$DOCKER_BASE_OS:$base_image_tag"
-        stx_docker_cmd $DRY_RUN_ARG "docker push $reg/stx-$DOCKER_BASE_OS:$base_image_tag"
+        with_retries -d "$DOCKER_BUILD_RETRY_DELAY" "$DOCKER_BUILD_RETRY_COUNT" stx_docker_cmd $DRY_RUN_ARG "docker push $reg/stx-$DOCKER_BASE_OS:$base_image_tag"
     done
 fi
 

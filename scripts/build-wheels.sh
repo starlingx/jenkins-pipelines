@@ -80,6 +80,7 @@ cmd=(
     "--os=$DOCKER_BASE_OS"
     "--stream=$BUILD_STREAM"
     "--attempts=$DOCKER_BUILD_RETRY_COUNT"
+    "--retry-delay=$DOCKER_BUILD_RETRY_DELAY"
 )
 
 if [[ "$USE_DOCKER_CACHE" == true ]] ; then

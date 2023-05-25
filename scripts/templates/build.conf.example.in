@@ -147,6 +147,9 @@ PUBLISH_LATEST_LINK=false          # create latest symlink?
 # How many times to try building docker images
 DOCKER_BUILD_RETRY_COUNT=3
 
+# Sleep between retries (seconds)
+DOCKER_BUILD_RETRY_DELAY=30
+
 # Docker config file used for authentication when pushing images. If empty,
 # defaults to $USER/.docker/config.json. May be relative to $BUILD_HOME.
 DOCKER_CONFIG_FILE="docker-config.json"
