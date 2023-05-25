@@ -66,13 +66,13 @@ function with_retries {
     local rc=0
 
     while :; do
-        let attempt++
+        let ++attempt
 
         echo "Running: ${cmd} $@" >&2
-        ${to_cmd} ${cmd} "$@"
-        rc=$?
-        if [ $rc -eq 0 ]; then
+        if ${to_cmd} ${cmd} "$@" ; then
             return 0
+        else
+            rc=$?
         fi
 
         if [ $rc -eq 124 ]; then
@@ -92,5 +92,13 @@ function with_retries {
             return 1
         fi
     done
+
+    # unreachable
+    return 1
 }
 
+function with_default_retries {
+    local cmd=$1
+    shift 1
+    with_retries -d "${RETRY_INTERVAL_SEC:-1}" "${RETRIES:-1}" "${cmd}" "$@"
+}
