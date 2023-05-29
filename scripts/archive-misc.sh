@@ -19,26 +19,7 @@ source "$THIS_DIR"/lib/publish_utils.sh
 
 load_build_env
 
-notice "archiving misc files"
-
 #VERBOSE_ARG="--verbose"
-
-exclude_args=()
-exclude_args+=(--exclude "/localdisk/designer/**")  # symlink inside
-exclude_args+=(--exclude "/aptly")                  # see below
-exclude_args+=(--exclude "/mirrors")                # see below
-exclude_args+=(--exclude "/docker")                 # see below
-exclude_args+=(--exclude "/workspace")              # symlink
-exclude_args+=(--exclude "/repo")                   # symlink
-exclude_args+=(--exclude "/localdisk/workdir/**")             # ostree temp files
-exclude_args+=(--exclude "/localdisk/sub_workdir/workdir/**") # ostree temp files
-exclude_args+=(--exclude "/localdisk/deploy/**")  # archived by archive-iso.sh
-
-mkdir -p "$BUILD_OUTPUT_HOME"
-safe_copy_dir $DRY_RUN_ARG $VERBOSE_ARG \
-    "${exclude_args[@]}" \
-    "$BUILD_HOME/" "$BUILD_OUTPUT_HOME/"
-
 
 print_regfile_name_if_exists() {
     if [[ -f "$1" ]] ; then
@@ -126,6 +107,7 @@ do_archive_dir() {
                     safe_rm "$BUILD_OUTPUT_HOME/$dir"
                 fi
                 tmp_dir="$BUILD_HOME/tmp/archive-misc"
+                rm -rf "$tmp_dir/$id"
                 mkdir -p "$tmp_dir/$id"
                 cp -a "$THIS_DIR/helpers/archive-dir.sh" "$tmp_dir/"
                 local archive_args=()
@@ -139,6 +121,9 @@ do_archive_dir() {
                         print_regfile_name_if_exists "$extra_checksums_file"
                     done >>"$old_checksums_file_list"
                 fi
+                if $SHELL_XTRACE ; then
+                    archive_args+=("--xtrace")
+                fi
 
                 #local egid
                 #egid=$(id -g)
@@ -149,7 +134,7 @@ do_archive_dir() {
                 maybe_run mkdir -p "$dst_dir"
                 safe_docker_run $DRY_RUN_ARG --writeable-archive-root --rm "$COREUTILS_DOCKER_IMG" "$tmp_dir/archive-dir.sh" \
                     "${archive_args[@]}" \
-                    -j ${BUILD_PACKAGES_PARALLEL_JOBS:-1} \
+                    -j ${PARALLEL_CMD_JOBS:-1} \
                     --output-checksums "$BUILD_OUTPUT_HOME/$dir/$CHECKSUMS_FILENAME" \
                     "$src_dir" \
                     "$dst_dir" \
@@ -163,6 +148,27 @@ do_archive_dir() {
     esac
 }
 
+mkdir -p "$BUILD_OUTPUT_HOME"
+
+# Straight copy the other files
+notice "archiving misc files"
+exclude_args=()
+exclude_args+=(--exclude "/localdisk/designer/**")  # symlink inside
+exclude_args+=(--exclude "/aptly")                  # see below
+exclude_args+=(--exclude "/mirrors")                # see below
+exclude_args+=(--exclude "/docker")                 # see below
+exclude_args+=(--exclude "/workspace")              # symlink
+exclude_args+=(--exclude "/repo")                   # symlink
+exclude_args+=(--exclude "/localdisk/workdir/**")             # ostree temp files
+exclude_args+=(--exclude "/localdisk/sub_workdir/workdir/**") # ostree temp files
+exclude_args+=(--exclude "/localdisk/deploy/**")    # archived by archive-iso.sh
+exclude_args+=(--exclude "/tmp/*")                  # some of the files here are quite large, exclude
+
+safe_copy_dir $DRY_RUN_ARG $VERBOSE_ARG \
+    "${exclude_args[@]}" \
+    "$BUILD_HOME/" "$BUILD_OUTPUT_HOME/"
+
+# Link or copy big directories
 do_archive_dir "mirrors"
 do_archive_dir "aptly" "$BUILD_OUTPUT_HOME/mirrors/$CHECKSUMS_FILENAME"
 do_archive_dir "docker"

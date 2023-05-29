@@ -138,7 +138,8 @@ misc_rm=(
     "$BUILD_HOME"/workspace/std/build-wheels* \
     "$BUILD_HOME"/workspace/std/build-helm \
     "$BUILD_HOME"/workspace/"export" \
-    "$BUILD_HOME"/workspace/helm-charts
+    "$BUILD_HOME"/workspace/helm-charts \
+    "$BUILD_HOME"/tmp \
 )
 rm_args=()
 for path in "${misc_rm[@]}" ; do
