@@ -274,6 +274,8 @@ or with paths relative to repo root:
             stages {
                 stage('PREPARE') {
                     steps {
+                        // Login to host's docker
+                        runPart ("host-docker-login")
                         // Delete or keep packages, aptly state, etc depending on build params
                         runPart ("clean-build")
                         // start containers

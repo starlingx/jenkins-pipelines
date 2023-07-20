@@ -150,9 +150,17 @@ DOCKER_BUILD_RETRY_COUNT=3
 # Sleep between retries (seconds)
 DOCKER_BUILD_RETRY_DELAY=30
 
-# Docker config file used for authentication when pushing images. If empty,
-# defaults to $USER/.docker/config.json. May be relative to $BUILD_HOME.
-DOCKER_CONFIG_FILE="docker-config.json"
+# Directory containing docker CLI configuration files. Defaults to $HOME/.docker.
+# The file config.json in this directory should contain the following:
+#
+# * Credentials for Docker Hub -- we will use them when pulling or building
+#   builder containers. These should be read-only (ie not allow pushing), unless
+#   we plan to push to DockerHub (eg in official StarlingX builds).
+#
+# * Credentials for the registries we intend to push the app images to, if different
+#   from DockerHub, ie $DOCKER_REGISTRY and $DOCKER_EXTRA_REGISTRY_PREFIX_LIST
+#
+DOCKER_CONFIG=
 
 # Push docker images to this registry. Empty value means docker hub.
 #DOCKER_REGISTRY="some.host.org:1234"
@@ -167,11 +175,10 @@ DOCKER_REGISTRY_ORG="SOME_USER"
 DOCKER_EXTRA_REGISTRY_PREFIX_LIST=
 
 # Space separated list of docker registries that require authentication
-# before pushing.
 #
 # Credentials must be in $DOCKER_CONFIG_FILE
-#DOCKER_REGISTRY_PUSH_LOGIN_LIST="some.host.org:1234"
-DOCKER_REGISTRY_PUSH_LOGIN_LIST=
+#DOCKER_REGISTRY_LOGIN_LIST="some.host.org:1234"
+DOCKER_REGISTRY_LOGIN_LIST=
 
 # Disable SSL validation for these docker registries, space-separasted
 INSECURE_DOCKER_REGISTRIES="some.host.org:1234 some.other.host.org:1234"

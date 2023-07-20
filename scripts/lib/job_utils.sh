@@ -215,6 +215,18 @@ __set_build_vars() {
         die "SECUREBOOT_FORMAL must be \"true\" or \"false\""
     fi
 
+    # DOCKER_REGISTRY_LOGIN_LIST
+    if [[ -n "$DOCKER_REGISTRY_PUSH_LOGIN_LIST" ]] ; then
+        warn "DOCKER_REGISTRY_PUSH_LOGIN_LIST is deprecated, use DOCKER_REGISTRY_LOGIN_LIST instead"
+        DOCKER_REGISTRY_LOGIN_LIST+=" $DOCKER_REGISTRY_PUSH_LOGIN_LIST"
+    fi
+
+    # DOCKER_CONFIG_FILE
+    if [[ -n "$DOCKER_CONFIG_FILE" ]] ; then
+        warn "DOCKER_CONFIG_FILE is deprecated, use DOCKER_CONFIG instead"
+    fi
+    declare_job_env DOCKER_CONFIG "$HOME/.docker"
+
     declare_job_env SIGN_MAX_ATTEMPTS 3
     declare_job_env SIGN_BACKOFF_DELAY 10
     declare_job_env DOCKER_BUILD_RETRY_COUNT 3

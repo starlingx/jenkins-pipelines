@@ -17,26 +17,19 @@ load_build_env
 
 HOST_WORKSPACE="$BUILD_HOME/workspace"
 
-# login not required
-$PUSH_DOCKER_IMAGES || bail "PUSH_DOCKER_IMAGES=$PUSH_DOCKER_IMAGES, docker login not required"
-
 # find registries that require a login
 declare dummy
 declare login_spec login_reg
 declare -a login_repos
 declare -A login_repos_hash
-# for each registry that requires a login
-for login_spec in $DOCKER_REGISTRY_PUSH_LOGIN_LIST ; do
-    read login_reg dummy <<<$(parse_docker_registry "$login_spec")
-    # check if we intend to push to it
-    declare spec reg
-    for spec in ${DOCKER_REGISTRY:-docker.io} $DOCKER_EXTRA_REGISTRY_PREFIX_LIST ; do
-        read reg dummy <<<$(parse_docker_registry "$spec")
-        if [[ "$reg" == "$login_reg" && -z "${login_repos_hash[$reg]}" ]] ; then
-            login_repos_hash["$reg"]=1
-            login_repos+=("$reg")
-        fi
-    done
+
+# Login to registries that require authentication
+for login_spec in $DOCKER_REGISTRY_LOGIN_LIST ; do
+    read reg dummy <<<$(parse_docker_registry "$login_spec")
+    if [[ -z "${login_repos_hash[$reg]}" ]] ; then
+        login_repos_hash["$reg"]=1
+        login_repos+=("$reg")
+    fi
 done
 unset dummy login_spec login_reg spec reg
 unset login_repos_hash
@@ -57,7 +50,7 @@ unset login_repos_hash
 # }
 #
 if [[ -z "$DOCKER_CONFIG_FILE" ]] ; then
-    DOCKER_CONFIG_FILE=~/.docker/config.json
+    DOCKER_CONFIG_FILE="$DOCKER_CONFIG/config.json"
 elif [[ ! $DOCKER_CONFIG_FILE =~ ^/ ]] ; then
     DOCKER_CONFIG_FILE="$BUILD_HOME/$DOCKER_CONFIG_FILE"
 fi
