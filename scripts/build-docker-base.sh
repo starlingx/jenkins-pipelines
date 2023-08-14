@@ -27,7 +27,13 @@ fi
 # Backward compatibility for folks with old configs.
 # Remove, or convert to bail/die after sufficient time has passed.
 if [[ -z "$BUILD_BRANCH_FOR_IMAGE_TAG" ]] ; then
+    # Branch name in Docker tag compatible format.  e.g. no '/' allowed
+    # StarlingX release branches use r/stx.8.0 so we transform that to
+    # rc-stx.8.0
+    # StarlingX feature branches use f/antelope so we transform that to
+    # f-antelope
     BUILD_BRANCH_FOR_IMAGE_TAG="${BUILD_BRANCH/#r\//rc-}"
+    BUILD_BRANCH_FOR_IMAGE_TAG="${BUILD_BRANCH_FOR_IMAGE_TAG/#f\//f-}"
 fi
 
 base_image_tag="${BUILD_BRANCH_FOR_IMAGE_TAG=}-${BUILD_STREAM}-$TIMESTAMP"

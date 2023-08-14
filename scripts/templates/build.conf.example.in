@@ -15,7 +15,10 @@ BUILD_BRANCH="master"
 # Branch name in Docker tag compatible format.  e.g. no '/' allowed
 # StarlingX release branches use r/stx.8.0 so we transform that to
 # rc-stx.8.0
+# StarlingX feature branches use f/antelope so we transform that to
+# f-antelope
 BUILD_BRANCH_FOR_IMAGE_TAG="${BUILD_BRANCH/#r\//rc-}"
+BUILD_BRANCH_FOR_IMAGE_TAG="${BUILD_BRANCH_FOR_IMAGE_TAG/#f\//f-}"
 
 # Project name, must be unique for a given BUILD_USER
 PROJECT_ID="dpanech-debian"
