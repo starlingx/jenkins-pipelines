@@ -39,6 +39,7 @@ def loadEnv() {
     final props = parseProps (configText)
     data.BUILD_OUTPUT_HOME_URL = props.BUILD_OUTPUT_HOME_URL
     data.PUBLISH_URL = props.PUBLISH_URL
+    data.BUILD_REMOTE_CLI = props.BUILD_REMOTE_CLI == "true"
     PROPS = data
     return data.NEED_BUILD
 }
@@ -359,6 +360,12 @@ or with paths relative to repo root:
                             }
                         } // stages
                     } // stage('IMAGES')
+                    stage('remote-cli') {
+                        when { expression { PROPS.BUILD_REMOTE_CLI } }
+                        steps {
+                            runPart ("build-remote-cli")
+                        }
+                    }
                     stage('export-dir') { steps {
                         runPart ("build-export-dir")
                     } }
