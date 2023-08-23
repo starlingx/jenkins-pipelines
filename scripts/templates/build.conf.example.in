@@ -79,6 +79,9 @@ EXTRA_EXPORT_DIR_CMD=
 # $MY_WORKSPACE/export will be copied to the publish area at the end.
 EXTRA_EXPORT_FILES=
 
+# Build & publish stx-remote-cli tarball (StarlingX only)
+BUILD_REMOTE_CLI=false
+
 ##################################################
 # Build outputs
 ##################################################
