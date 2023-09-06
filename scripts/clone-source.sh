@@ -66,6 +66,13 @@ if [[ ! -d ".repo" || ! -f ".repo-init-done" ]] || $REFRESH_SOURCE ; then
     # Don't change this file name: the builder container relies on it!
     $dry_run || rm -f ".repo-init-done"
 
+    # pull repo source checkout explicitly
+    if [[ -d .repo/repo/.git ]] ; then
+        # ignore errors here in case something is wrong with this git directory
+        # a subsequent "repo init" or "repo clone" will attempt to re-create it
+        with_default_retries shell $dry_run_arg "cd .repo/repo && git pull --no-rebase --ff-only" || true
+    fi
+
     # clone manifest
     with_default_retries shell $dry_run_arg "repo init -u \"$MANIFEST_URL\" -b \"$MANIFEST_BRANCH\" -m \"$MANIFEST\""
 
