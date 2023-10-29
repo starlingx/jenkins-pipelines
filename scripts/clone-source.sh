@@ -87,7 +87,7 @@ git rebase --abort >/dev/null 2>&1 || :
 git am --abort >/dev/null 2>&1 || :
 git cherry-pick --abort >/dev/null 2>&1 || :
 git clean -d -f
-git checkout .
+git reset --hard HEAD
 "
     done
     # pull gits
