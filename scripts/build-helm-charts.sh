@@ -14,6 +14,7 @@ require_job_env DRY_RUN
 declare_job_env HELM_CHART_NAME
 declare_job_env HELM_CHART_PACKAGES
 declare_job_env EXTRA_HELM_CHART_PACKAGES
+declare_job_env MANAGED_IMAGE_LIST_FILE
 
 load_build_env
 
@@ -125,27 +126,39 @@ EXTRA_HELM_CHARTS=$(
 )
 info "found extra helm charts: [$(echo ${EXTRA_HELM_CHARTS})] pattern=[${EXTRA_HELM_CHART_PKG_PATTERNS[*]}]"
 
+# find managed image list file
+use_managed_image_list=0
+rm -rf "$WORKSPACE_ROOT/managed-image-lists"
+if [[ -n "$MANAGED_IMAGE_LIST_FILE" ]] ; then
+    mkdir -p "$WORKSPACE_ROOT/managed-image-lists"
+    file="$(cd "$BUILD_HOME/repo" && readlink -e "$MANAGED_IMAGE_LIST_FILE")"
+    cp "$file" "$WORKSPACE_ROOT/managed-image-lists/"
+    use_managed_image_list=1
+fi
+
 # find image dirs relative to WORKSPACE_ROOT
 declare -a image_dirs
-if [[ -d "$WORKSPACE_ROOT/std/build-images" ]] ; then
-    image_dirs+=("std/build-images")
-fi
-if [[ -d "$WORKSPACE_ROOT/rt/build-images" ]] ; then
-    image_dirs+=("rt/build-images")
-fi
-# copy any extra image-*.lst files to workspace so that
-# build containers can see them
-if [[ -n "$EXTRA_IMAGE_RECORD_DIR" ]] ; then
-    info "looking for extra image records in $EXTRA_IMAGE_RECORD_DIR"
-    ( cd "$EXTRA_IMAGE_RECORD_DIR" ; ) || exit 1
-    if ! $DRY_RUN ; then
-        rm -rf --one-file-system "$WORKSPACE_ROOT/extra-image-records"/*
-        mkdir -p "$WORKSPACE_ROOT/extra-image-records"
-        find "$EXTRA_IMAGE_RECORD_DIR" \
-                -mindepth 1 -maxdepth 1 -name 'images-*.lst' \
-                -exec \cp -v --force --preserve=links --no-dereference -t "$WORKSPACE_ROOT/extra-image-records" '{}' '+' \
-            || exit 1
-        image_dirs+=('extra-image-records')
+if [[ $use_managed_image_list -eq 0 ]] ; then
+    if [[ -d "$WORKSPACE_ROOT/std/build-images" ]] ; then
+        image_dirs+=("std/build-images")
+    fi
+    if [[ -d "$WORKSPACE_ROOT/rt/build-images" ]] ; then
+        image_dirs+=("rt/build-images")
+    fi
+    # copy any extra image-*.lst files to workspace so that
+    # build containers can see them
+    if [[ -n "$EXTRA_IMAGE_RECORD_DIR" ]] ; then
+        info "looking for extra image records in $EXTRA_IMAGE_RECORD_DIR"
+        ( cd "$EXTRA_IMAGE_RECORD_DIR" ; ) || exit 1
+        if ! $DRY_RUN ; then
+            rm -rf --one-file-system "$WORKSPACE_ROOT/extra-image-records"/*
+            mkdir -p "$WORKSPACE_ROOT/extra-image-records"
+            find "$EXTRA_IMAGE_RECORD_DIR" \
+                    -mindepth 1 -maxdepth 1 -name 'images-*.lst' \
+                    -exec \cp -v --force --preserve=links --no-dereference -t "$WORKSPACE_ROOT/extra-image-records" '{}' '+' \
+                || exit 1
+            image_dirs+=('extra-image-records')
+        fi
     fi
 fi
 
@@ -169,7 +182,7 @@ mkdir -p "$tmp_output_dir"
 
 # replace image tags in the main helm chart with the images generated
 # by this build
-if [[ "${#image_dirs[@]}" -gt 0 && -n "${MAIN_HELM_CHARTS}" ]] ; then
+if [[ ( "${#image_dirs[@]}" -gt 0 || "$use_managed_image_list" -eq 1 ) && -n "${MAIN_HELM_CHARTS}" ]] ; then
     for build_stream in $BUILD_STREAMS ; do
         for build_tag in $BUILD_TAGS ; do
             for os in $DOCKER_BASE_OS ; do
@@ -178,9 +191,15 @@ if [[ "${#image_dirs[@]}" -gt 0 && -n "${MAIN_HELM_CHARTS}" ]] ; then
                 # look for image list files
                 image_arg=$(
                     sep=
-                    ( cd "$WORKSPACE_ROOT" && find "${image_dirs[@]}"  \
-                        -mindepth 1 -maxdepth 1 -name "images-${label}.lst" -o -name "images-${distroless_label}.lst" ; ) \
-                    | while read image_list_file ; do
+                    (
+                        cd "$WORKSPACE_ROOT"
+                        if [[ $use_managed_image_list -eq 1 ]] ; then
+                            find "managed-image-lists" -type f
+                        else
+                            find "${image_dirs[@]}"  \
+                                -mindepth 1 -maxdepth 1 -name "images-${label}.lst" -o -name "images-${distroless_label}.lst"
+                        fi
+                    ) | while read image_list_file ; do
                         echo -n "${sep}\$MY_WORKSPACE/${image_list_file}"
                         sep=","
                     done

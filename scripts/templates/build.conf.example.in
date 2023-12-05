@@ -253,6 +253,19 @@ EXTRA_HELM_CHART_PACKAGES=
 # helm charts
 EXTRA_IMAGE_RECORD_DIR=
 
+#
+# Managed image list file to be used for post-processing helm charts. 
+#
+# If this parameter is non-empty, helm chart post-processing will only
+# consider this file, and ignore any images created by the current build,
+# and also ignore any lists in EXTRA_IMAGE_RECORD_DIR .
+#
+# This file name may be absolute or relative to the source tree root.
+#
+# Typically we should set this parameter for release branches/builds
+#
+MANAGED_IMAGE_LIST_FILE=
+
 ##################################################
 # Jenkins & K8S parameters
 ##################################################
