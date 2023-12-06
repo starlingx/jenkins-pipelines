@@ -37,15 +37,6 @@ pipeline {
         booleanParam (
             name: 'SHELL_XTRACE'
         )
-        booleanParam (
-            name: 'REBUILD_BUILDER_IMAGES'
-        )
-        booleanParam (
-            name: 'BUILDER_USE_DOCKER_CACHE'
-        )
-        booleanParam (
-            name: 'USE_DOCKER_CACHE'
-        )
     }
     stages {
         stage ("start-containers") {

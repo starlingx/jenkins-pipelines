@@ -280,6 +280,7 @@ or with paths relative to repo root:
                         // Delete or keep packages, aptly state, etc depending on build params
                         runPart ("clean-build")
                         // start containers
+                        runPart ("build-env-containers")
                         runPart ("start-containers")
                         // login to docker early to catch login errors
                         runPart ("docker-login")

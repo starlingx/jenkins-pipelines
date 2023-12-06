@@ -10,32 +10,13 @@ set -e
 source $(dirname "$0")/lib/job_utils.sh
 
 require_job_env BUILD_HOME
-require_job_env REBUILD_BUILDER_IMAGES
-require_job_env USE_DOCKER_CACHE
+load_build_env
+require_job_env BUILDER_POD_STARTUP_TIMEOUT
 
 set -x
-load_build_env
-
-# Check whether we need to login to docker hub
-dockerhub_login=
-for spec in $DOCKER_REGISTRY_LOGIN_LIST ; do
-    if [[ "$(parse_docker_registry "$spec" | awk '{print $1}')" == "docker.io" ]] ; then
-        dockerhub_login="--dockerhub-login"
-        break
-    fi
-done
-
-# start containers
-if $BUILDER_USE_DOCKER_CACHE ; then
-    cache_opts="--cache"
-fi
-if $REBUILD_BUILDER_IMAGES ; then
-    notice "rebuilding & starting containers"
-    ./stx-init-env --rebuild $cache_opts $dockerhub_login
-else
-    notice "rebuilding containers"
-    bash ./stx-init-env $cache_opts $dockerhub_login
-fi
+stx control stop
+stx config --upgrade
+stx control start
 
 # wait for startup
 notice "waiting for containers to startup ($BUILDER_POD_STARTUP_TIMEOUT seconds)"
