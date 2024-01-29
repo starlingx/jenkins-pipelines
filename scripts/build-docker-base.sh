@@ -24,10 +24,12 @@ if [[ -n "$DOCKER_IMAGE_BASE" ]] ; then
     bail "DOCKER_IMAGE_BASE is set, bailing out"
 fi
 
+
 # Backward compatibility for folks with old configs.
 # Remove, or convert to bail/die after sufficient time has passed.
 if [[ -z "$BUILD_BRANCH_FOR_IMAGE_TAG" ]] ; then
     BUILD_BRANCH_FOR_IMAGE_TAG="${BUILD_BRANCH/#r\//rc-}"
+    BUILD_BRANCH_FOR_IMAGE_TAG="${BUILD_BRANCH_FOR_IMAGE_TAG/#f\//f-}"
 fi
 
 base_image_tag="${BUILD_BRANCH_FOR_IMAGE_TAG=}-${BUILD_STREAM}-$TIMESTAMP"
