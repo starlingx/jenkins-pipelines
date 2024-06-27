@@ -65,6 +65,7 @@ pipeline {
                             sh "${Constants.SCRIPTS_DIR}/publish-logs.sh"
                         }
                     }
+                    sh "${Constants.SCRIPTS_DIR}/publish-stx-logs.sh"
                 }
             } }
         }
