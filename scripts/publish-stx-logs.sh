@@ -10,6 +10,8 @@ set -e
 
 source $(dirname "$0")/lib/job_utils.sh
 
+require_job_env BUILD_RT
+
 load_build_env
 
 #Create Packages Directory.
@@ -20,8 +22,9 @@ copy_log_buildinfo() {
     #Change to export directory.
     package_type="$1"
     if [ ! -d "${BUILD_OUTPUT_HOME}/workspace/$package_type" ];then
-         echo "Unable to find workspace, Copying *.build *.logs has failed ..."
-         exit 1
+         echo "Folder ${BUILD_OUTPUT_HOME}/workspace/$package_type not found"
+         echo "Not publishing logs for $package_type"
+         return
     fi
     #Change to workspace directory
     cd "${BUILD_OUTPUT_HOME}/workspace/$package_type"
@@ -35,6 +38,14 @@ copy_log_buildinfo() {
     done
 }
 
-copy_log_buildinfo "std/"
-copy_log_buildinfo "rt/"
+build_types="std/"
+if $BUILD_RT ; then
+    build_types+=",rt/"
+fi
 
+IFS=',' read -r -a build_types_array <<< "$build_types"
+
+for build_type in "${build_types_array[@]}"
+do
+    copy_log_buildinfo "$build_type"
+done
