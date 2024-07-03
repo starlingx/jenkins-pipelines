@@ -10,8 +10,6 @@ set -e
 
 source $(dirname "$0")/lib/job_utils.sh
 
-require_job_env BUILD_RT
-
 load_build_env
 
 #Create Packages Directory.
@@ -39,7 +37,7 @@ copy_log_buildinfo() {
 }
 
 build_types="std/"
-if $BUILD_RT ; then
+if [ -n "$BUILD_RT" ]; then
     build_types+=",rt/"
 fi
 
