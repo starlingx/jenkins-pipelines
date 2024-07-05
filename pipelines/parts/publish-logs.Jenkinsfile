@@ -38,6 +38,9 @@ pipeline {
             name: 'DRY_RUN'
         )
         booleanParam (
+            name: 'BUILD_RT'
+        )
+        booleanParam (
             name: 'SHELL_XTRACE'
         )
     }
