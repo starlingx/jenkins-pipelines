@@ -658,7 +658,7 @@ Usage: ${FUNCNAME[0]} [OPTIONS...] SRC_DIR... DST_DIR
     if [[ -n "$user_group" ]] ; then
         local uid_gid
         uid_gid=$(
-            set -x
+            #set -x
             gid_suffix=
             user="${user_group%%:*}"
             if echo "$user_group" | grep -q ":" ; then
@@ -928,4 +928,7 @@ __print_deb_release() {
 
 if [[ "${SHELL_XTRACE,,}" == "true" || "${SHELL_XTRACE}" == "1" ]] ; then
     set -x
+    export SHELL_XTRACE=true
+else
+    export SHELL_XTRACE=false
 fi

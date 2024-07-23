@@ -48,13 +48,13 @@ publish_file() {
               grep  ":$checksum " ${published_checksum_files_list_file}.meta | cut -d ':' -f 1
           else
               cat "$published_checksum_files_list_file" | xargs -P $p \grep -l "^$checksum "
-          fi ) | {
+          fi ) 2>/dev/null | {
             while read checksum_file ; do
                 local checksum_dir
                 checksum_dir="${checksum_file%/*}"
 
                 link_created=$(
-                    \grep "^$checksum " "$checksum_file" \
+                    \grep "^$checksum " "$checksum_file" 2>/dev/null \
                     | while read x_checksum x_basename x_size x_mtime x_device x_inode x_path ; do
 
                         x_filename="$checksum_dir/$x_basename"
