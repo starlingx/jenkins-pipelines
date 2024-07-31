@@ -17,7 +17,8 @@ require_job_env BUILD_ISO
 declare_job_env BUILD_PACKAGES_PARALLEL_JOBS
 require_job_env PKG_REUSE
 declare_job_env STX_SHARED_SOURCE
-declare_job_env STX_SHARED_SOURCE
+declare_job_env STX_SHARED_REPO
+declare_job_env PATCH_BUILD
 
 load_build_env
 
@@ -53,7 +54,19 @@ while [[ $count -lt $BUILD_PACKAGES_ITERATIONS ]] ; do
 
         if $PKG_REUSE && [[ $count -eq 0 ]] ; then
             extra_args+=("--clean")
-            extra_args+=("--reuse")
+
+            # When building packages with "--reuse" flag, we re-use almost all packages
+            # except the ones in debian-mirror-tools/config/debian/common/never_reuse.lst
+            # the packages listed there are built, not re used.
+            # When building packages with "--reuse_maximum" flag, we re-use every packages
+            # ignoring the debian-mirror-tools/config/debian/common/never_reuse.lst
+            # this is useful when building a patch because we don't want to built anything
+            # that we didn't update in the patch.
+            if $PATCH_BUILD; then
+                extra_args+=("--reuse_maximum")
+            else
+                extra_args+=("--reuse")
+            fi
 
             if [[ -n $STX_SHARED_SOURCE ]]; then
                 environment_args+=("STX_SHARED_SOURCE=$STX_SHARED_SOURCE")
