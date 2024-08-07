@@ -38,10 +38,11 @@ RELEASE_INFO_FILE="cgcs-root/stx/utilities/utilities/build-info/release-info.inc
 # How many times to call "build-pkgs"
 BUILD_PACKAGES_ITERATIONS=3
 
-# Debian snapshot URLs. Leave them empty to use the defaults hard-coded
-# in stx/tools
+# Debian snapshot URLs and the StarlingX mirror URL.
+# Leave them empty to use the defaults hard-coded in stx/tools
 DEBIAN_SNAPSHOT_BASE="http://https://snapshot.debian.org/archive/debian"
 DEBIAN_SECURITY_SNAPSHOT_BASE="https://snapshot.debian.org/archive/debian-security"
+STX_MIRROR_URL="https://mirror.starlingx.windriver.com/mirror"
 
 # Signing server for formal ISO and secureboot signing (see below)
 SIGNING_SERVER="some.host.org"

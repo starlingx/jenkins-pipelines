@@ -93,6 +93,9 @@ fi
 if [[ -n "$DEBIAN_SECURITY_SNAPSHOT_BASE" ]] ; then
     stx config --add project.debian_security_snapshot_base "$DEBIAN_SECURITY_SNAPSHOT_BASE"
 fi
+if [[ -n "$STX_MIRROR_URL" ]] ; then
+    stx config --add repomgr.stx_mirror_url "$STX_MIRROR_URL"
+fi
 
 notice "$PWD/stx.conf"
 cat stx.conf
