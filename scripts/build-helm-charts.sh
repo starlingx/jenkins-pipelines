@@ -221,7 +221,7 @@ if [[ ( "${#image_dirs[@]}" -gt 0 || "$use_managed_image_list" -eq 1 ) && -n "${
                     cmd+=" --label '${label}'"
                     cmd+=" --image-record ${image_arg}"
                     cmd+=" --app $app"
-                    cmd+=" -r $pkgs"
+                    cmd+=" --package $pkgs"
                     cmd+=" 2>&1 | tee \"\$MY_WORKSPACE/std/build-helm/main-${label}.log\""
                     cmd+=" ; [[ \${PIPESTATUS[0]} -eq 0 ]]"
                     notice "building primary helm chart $app ($label)"
@@ -241,7 +241,7 @@ for spec in $EXTRA_HELM_CHARTS ; do
     cmd+=" --verbose"
     cmd+=" --os $DOCKER_BASE_OS"
     cmd+=" --app $app"
-    cmd+=" -r $pkgs"
+    cmd+=" --package $pkgs"
     cmd+=" 2>&1 | tee \"\$MY_WORKSPACE/std/build-helm/$app.log\""
     notice "building extra helm chart $app"
     build_helm_charts "$cmd" || exit 1

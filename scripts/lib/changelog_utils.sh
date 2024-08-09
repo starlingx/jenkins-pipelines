@@ -25,8 +25,6 @@ NEED_BUILD_PATTERNS=(
 #    "  stx-tools/centos-mirror-tools/config/centos/$LAYER"
 #    "! stx-tools/*"
 
-    "  cgcs-root/build-tools/build_iso/*.cfg"
-    "  cgcs-root/build-tools/build_iso/minimal_rpm_list.txt"
     "  cgcs-root/build-tools/signing/*"
     "  cgcs-root/build-tools/certificats/*"
     "  cgcs-root/build-tools/build-docker-images/*"
