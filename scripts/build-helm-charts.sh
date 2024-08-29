@@ -14,6 +14,7 @@ require_job_env DRY_RUN
 declare_job_env HELM_CHART_NAME
 declare_job_env HELM_CHART_PACKAGES
 declare_job_env EXTRA_HELM_CHART_PACKAGES
+declare_job_env IGNORE_HELM_CHARTS
 declare_job_env MANAGED_IMAGE_LIST_FILE
 
 load_build_env
@@ -126,6 +127,10 @@ EXTRA_HELM_CHARTS=$(
 )
 info "found extra helm charts: [$(echo ${EXTRA_HELM_CHARTS})] pattern=[${EXTRA_HELM_CHART_PKG_PATTERNS[*]}]"
 
+if [[ -n "$IGNORE_HELM_CHARTS" ]] ; then
+    info "IGNORE_HELM_CHARTS=$IGNORE_HELM_CHARTS"
+fi
+
 # find managed image list file
 use_managed_image_list=0
 rm -rf "$WORKSPACE_ROOT/managed-image-lists"
@@ -222,6 +227,9 @@ if [[ ( "${#image_dirs[@]}" -gt 0 || "$use_managed_image_list" -eq 1 ) && -n "${
                     cmd+=" --image-record ${image_arg}"
                     cmd+=" --app $app"
                     cmd+=" --package $pkgs"
+                    if [[ -n "$IGNORE_HELM_CHARTS" ]] ; then
+                        cmd+=" --ignore='$IGNORE_HELM_CHARTS'"
+                    fi
                     cmd+=" 2>&1 | tee \"\$MY_WORKSPACE/std/build-helm/main-${label}.log\""
                     cmd+=" ; [[ \${PIPESTATUS[0]} -eq 0 ]]"
                     notice "building primary helm chart $app ($label)"
@@ -242,6 +250,9 @@ for spec in $EXTRA_HELM_CHARTS ; do
     cmd+=" --os $DOCKER_BASE_OS"
     cmd+=" --app $app"
     cmd+=" --package $pkgs"
+    if [[ -n "$IGNORE_HELM_CHARTS" ]] ; then
+        cmd+=" --ignore='$IGNORE_HELM_CHARTS'"
+    fi
     cmd+=" 2>&1 | tee \"\$MY_WORKSPACE/std/build-helm/$app.log\""
     notice "building extra helm chart $app"
     build_helm_charts "$cmd" || exit 1
