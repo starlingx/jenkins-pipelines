@@ -52,11 +52,6 @@ pipeline {
         }
     }
     post {
-        always {
-            notAborted {
-                sh ("${Constants.SCRIPTS_DIR}/archive-prerequisites.sh")
-            }
-        }
         cleanup {
             cleanupPartJob()
         }
