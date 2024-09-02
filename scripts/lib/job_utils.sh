@@ -261,6 +261,21 @@ load_build_env() {
     __set_build_vars || exit 1
 }
 
+# Usage: check_all_pods_running
+# check if all stx pods are in the Running state
+# if there's some pods not Running it will return 1 otherwise 0
+check_all_pods_running() {
+    # Here we create the local variable status_wo_running to get the status of the pods grouping per status
+    local status_wo_running=$(stx control status 2>&1 |awk '{ print $3}' | grep STATUS -A 50 | grep -v STATUS | sort | uniq -c)
+    # In this if clausule we expect that status_wo_running is not null and don't mach Running to be true.
+    if [[ -n $status_wo_running ]] && ! echo "$status_wo_running" | grep -v -q "Running"; then
+        return 0
+    else
+        echo "There are pods that are not running yet, here's their status: ${status_wo_running}"
+        return 1
+    fi
+}
+
 # Usage: stx_docker_cmd [--dry-run] SHELL_SNIPPET
 stx_docker_cmd() {
     local dry_run=0

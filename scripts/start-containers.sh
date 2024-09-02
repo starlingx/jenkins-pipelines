@@ -21,7 +21,7 @@ stx control start
 # wait for startup
 notice "waiting for containers to startup ($BUILDER_POD_STARTUP_TIMEOUT seconds)"
 let deadline="$(date '+%s')+$BUILDER_POD_STARTUP_TIMEOUT"
-while [[ "$(stx control status | grep -i running | wc -l)" -lt 6 ]] ; do
+until check_all_pods_running ; do
     if [[ "$(date '+%s')" -ge $deadline ]] ; then
         die "pods didn't start up after $BUILDER_POD_STARTUP_TIMEOUT second(s)"
     fi
