@@ -250,6 +250,13 @@ HELM_CHART_NAME=
 #
 EXTRA_HELM_CHART_PACKAGES=
 
+#
+# Space or comma-separated list of helm charts to exclude
+#
+# This will be passed to "build-helm-charts.sh --ignore <...>"
+#
+IGNORE_HELM_CHARTS=
+
 # Directory containing additional image names & tags to be replaced in
 # helm charts
 EXTRA_IMAGE_RECORD_DIR=
