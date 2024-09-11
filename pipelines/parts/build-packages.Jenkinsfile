@@ -58,6 +58,18 @@ pipeline {
         booleanParam (
             name: 'BUILD_ISO'
         )
+        string(
+            name: 'STX_SHARED_SOURCE'
+        )
+        string(
+            name: 'STX_SHARED_REPO'
+        )
+        booleanParam(
+            name: 'PATCH_BUILD',
+            defaultValue: false,
+            description: "Identify if we are building a patch." +
+            "As we use the same sub-jobs than the usual build we need to know when we are creating a patch."
+        )
     }
 
     stages {

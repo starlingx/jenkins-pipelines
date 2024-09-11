@@ -276,21 +276,33 @@ check_all_pods_running() {
     fi
 }
 
-# Usage: stx_docker_cmd [--dry-run] SHELL_SNIPPET
+# Usage: stx_docker_cmd [--dry-run] [--container=NAME] SHELL_SNIPPET
 stx_docker_cmd() {
     local dry_run=0
+    local container
     if [[ "$1" == "--dry-run" ]] ; then
         dry_run=1
         shift
     fi
+    if [[ "${1}" = "--container"* ]] ; then
+        container="${1#*=}"
+        shift 1
+    fi
     if [[ "$QUIET" != "true" ]] ; then
-        echo ">>> running builder pod command:" >&2
+        if [[ -n "$container" ]]; then
+            echo ">>> running $container pod command:" >&2
+        else
+            echo ">>> running builder pod command:" >&2
+        fi
         echo "$1" | sed -r 's/^/\t/' >&2
     fi
     if [[ "$dry_run" -ne 1 ]] ; then
         local -a args
         if __started_by_jenkins ; then
             args+=("--no-tty")
+        fi
+        if [[ -n "$container" ]]; then
+            args+=("--container" $container)
         fi
         stx -d shell "${args[@]}" -c "$1"
     fi
@@ -939,6 +951,19 @@ __print_deb_release() {
     __print_deb_release_checksums "SHA1"    "sha1sum"   || return 1
     __print_deb_release_checksums "SHA256"  "sha256sum" || return 1
     __print_deb_release_checksums "SHA512"  "sha512sum" || return 1
+}
+
+# Usage: ostree_cmd [--dry-run] OSTREE_REPO CMD
+ostree_cmd() {
+    # ostree commands will be executed in the LAT container
+    local dry_run_arg
+    if [[ "$1" == "--dry-run" ]] ; then
+        dry_run_arg=$1
+        shift
+    fi
+    local ostree_repo=$1
+    local command=$2
+    stx_docker_cmd ${dry_run_arg} "--container=lat" "ostree --repo=/localdisk/deploy/${ostree_repo} ${command}"
 }
 
 if [[ "${SHELL_XTRACE,,}" == "true" || "${SHELL_XTRACE}" == "1" ]] ; then
