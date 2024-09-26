@@ -15,6 +15,7 @@ declare_job_env BUILD_PACKAGES_LIST
 require_job_env BUILD_RT
 require_job_env BUILD_ISO
 declare_job_env BUILD_PACKAGES_PARALLEL_JOBS
+declare_job_env BUILD_PACKAGES_TMPFS_PERCENTAGE
 require_job_env PKG_REUSE
 declare_job_env STX_SHARED_SOURCE
 declare_job_env STX_SHARED_REPO
@@ -36,6 +37,9 @@ fi
 declare -a parallel_args
 if [[ -n "$BUILD_PACKAGES_PARALLEL_JOBS" && "$BUILD_PACKAGES_PARALLEL_JOBS" -gt 1 ]] ; then
     parallel_args=("--parallel" "$BUILD_PACKAGES_PARALLEL_JOBS")
+    if [[ -n "$BUILD_PACKAGES_TMPFS_PERCENTAGE" && "$BUILD_PACKAGES_TMPFS_PERCENTAGE" -ge 0 && $BUILD_PACKAGES_TMPFS_PERCENTAGE" -le 50 ]] ; then
+        parallel_args+=("--tmpfs_percentage" "$BUILD_PACKAGES_TMPFS_PERCENTAGE")
+    fi
 fi
 
 count=0

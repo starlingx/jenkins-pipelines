@@ -318,6 +318,12 @@ PARALLEL_CMD_JOBS="12"
 # Default: 1
 #BUILD_PACKAGES_PARALLEL_JOBS=
 
+# What percentage of memory can be used towards tmpfs based parallel
+# build environments.
+# Default 0
+# Range: 0-50
+#BUILD_PACKAGES_TMPFS_PERCENTAGE=
+
 # URL of the deb-local-build and deb-local-source repos from which we
 # will pull pre-build packages if the PKG_REUSE flag is requested.
 # The following URLs are examples applicable only to the master branch.
