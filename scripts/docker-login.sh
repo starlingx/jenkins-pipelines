@@ -87,5 +87,5 @@ rm -f $old_docker_config_file $new_docker_config_file
 
 notice "logging in to remote repos"
 for reg in "${login_repos[@]}" ; do
-    docker_login "$reg"
+    QUIET=true docker_login "$reg"
 done

@@ -311,12 +311,48 @@ stx_docker_cmd() {
 # Usage: docker_login REGISTRY
 # Login to docker in builder pod
 docker_login() {
-    local reg="$1"
-    local login_arg
-    if [[ "$reg" != "docker.io" ]] ; then
-        login_arg="$reg"
+    local docker_reg_label="$1"
+    local docker_reg
+    local docker_login_attempts="${DOCKER_LOGIN_ATTEMPTS:-3}"
+    if [[ "$docker_reg_label" != "docker.io" ]] ; then
+        docker_reg="$docker_reg_label"
     fi
-    stx_docker_cmd "docker login $login_arg </dev/null"
+    local script
+    {
+        read -r -d '' script <<'_END'
+            DOCKER_REG_LABEL='@@DOCKER_REG_LABEL@@'
+            DOCKER_REG='@@DOCKER_REG@@'
+            DOCKER_LOGIN_ATTEMPTS='@@DOCKER_LOGIN_ATTEMPTS@@'
+            echo "logging in to docker registry $DOCKER_REG_LABEL" >&2
+            if ! docker login $DOCKER_REG </dev/null ; then
+                docker logout || true
+                login_ok=0
+                attempt=2
+                while true ; do
+                    echo "logging in to docker registry $DOCKER_REG_LABEL [attempt $attempt]" >&2
+                    if docker login $DOCKER_REG </dev/null ; then
+                        login_ok=1
+                        break
+                    fi
+                    docker logout $DOCKER_REG || true
+                    let attempt++
+                    if [[ $attempt -gt $DOCKER_LOGIN_ATTEMPTS ]] ; then
+                        break
+                    fi
+                    sleep 10
+                done
+                if [[ $login_ok -ne 1 ]] ; then
+                    echo "ERROR: failed to login to docker registry $DOCKER_REG_LABEL" >&2
+                    exit 1
+                fi
+            fi
+_END
+    } || true  # read -d '' always returns non-zero (bash bug?)
+    script="$(echo "$script" | sed \
+        -e "s/@@DOCKER_REG_LABEL@@/$docker_reg_label/g" \
+        -e "s/@@DOCKER_REG@@/$docker_reg/g" \
+        -e "s/@@DOCKER_LOGIN_ATTEMPTS@@/$docker_login_attempts/g")"
+    stx_docker_cmd "$script"
 }
 
 #
