@@ -37,7 +37,7 @@ fi
 declare -a parallel_args
 if [[ -n "$BUILD_PACKAGES_PARALLEL_JOBS" && "$BUILD_PACKAGES_PARALLEL_JOBS" -gt 1 ]] ; then
     parallel_args=("--parallel" "$BUILD_PACKAGES_PARALLEL_JOBS")
-    if [[ -n "$BUILD_PACKAGES_TMPFS_PERCENTAGE" && "$BUILD_PACKAGES_TMPFS_PERCENTAGE" -ge 0 && $BUILD_PACKAGES_TMPFS_PERCENTAGE" -le 50 ]] ; then
+    if [[ -n "$BUILD_PACKAGES_TMPFS_PERCENTAGE" && "$BUILD_PACKAGES_TMPFS_PERCENTAGE" -ge 0 && "$BUILD_PACKAGES_TMPFS_PERCENTAGE" -le 50 ]] ; then
         parallel_args+=("--tmpfs_percentage" "$BUILD_PACKAGES_TMPFS_PERCENTAGE")
     fi
 fi
