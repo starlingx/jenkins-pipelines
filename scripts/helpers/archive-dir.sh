@@ -242,19 +242,21 @@ process_lines() {
 echo $'\n## Creating directories: '"$DST_DIR" >&2
 while read -r line ; do
     [[ -n "$line" ]] || continue
-    name="${line##*name=}"
-    mode="$(echo "$line" | sed -n -r 's#.*mode=([0-9]+).*#\1#p')"
+    name="${line#* name=}"
+    [[ -n "$name" ]] || continue
+    attr_line="${line% name=*}"
+    mode="$(echo "$attr_line" | sed -n -r 's#.*mode=([0-9]+).*#\1#p')"
     install_args=()
     if [[ "$CHANGE_OWNER" ]] ; then
         install_args+=("--owner" "$CHANGE_OWNER")
     elif [[ $EUID -eq 0 ]] ; then
-        owner="$(echo "$line" | sed -n -r 's#.*owner=([0-9]+).*#\1#p')"
+        owner="$(echo "$attr_line" | sed -n -r 's#.*owner=([0-9]+).*#\1#p')"
         install_args+=("--owner" "$owner")
     fi
     if [[ "$CHANGE_GROUP" ]] ; then
         install_args+=("--group" "$CHANGE_GROUP")
     elif [[ $EUID -eq 0 ]] ; then
-        group="$(echo "$line" | sed -n -r 's#.*group=([0-9]+).*#\1#p')"
+        group="$(echo "$attr_line" | sed -n -r 's#.*group=([0-9]+).*#\1#p')"
         install_args+=("--group" "$group")
     fi
     echo "    MKDIR $name" >&2
@@ -290,13 +292,16 @@ process_regfiles() {
     local matching_checksums_file
     matching_checksums_file="$TMP_DIR/matching_checksums-$$.list"
 
-    local line
+    local line attr_line
     for line in "$@" ; do
 
         # source file name relative to SRC_DIR
         local name
-        name="${line##*name=}"
+        name="${line#* name=}"
         [[ "$name" ]] || continue
+
+        # all attributes leading up to name=
+        attr_line="${line% name=*}"
 
         # source checksum
         local checksum
@@ -314,7 +319,7 @@ process_regfiles() {
             owner="$CHANGE_OWNER"
             install_args+=("--owner" "$owner")
         elif [[ $EUID -eq 0 ]] ; then
-            owner="$(echo "$line" | sed -n -r 's#.* owner=([0-9]+).*#\1#p')"
+            owner="$(echo "$attr_line" | sed -n -r 's#.* owner=([0-9]+).*#\1#p')"
             install_args+=("--owner" "$owner")
         else
             owner=$EUID
@@ -326,7 +331,7 @@ process_regfiles() {
             group="$CHANGE_GROUP"
             install_args+=("--group" "$group")
         elif [[ $EGID -eq 0 ]] ; then
-            group="$(echo "$line" | sed -n -r 's#.* group=([0-9]+).*#\1#p')"
+            group="$(echo "$attr_line" | sed -n -r 's#.* group=([0-9]+).*#\1#p')"
             install_args+=("--group" "$group")
         else
             group=$EGID
@@ -334,11 +339,11 @@ process_regfiles() {
 
         # source file's mode/permissions
         local mode
-        mode="$(echo "$line" | sed -n -r 's#.* mode=([^[:space:]]+).*#\1#p')"
+        mode="$(echo "$attr_line" | sed -n -r 's#.* mode=([^[:space:]]+).*#\1#p')"
 
         # Search for the checksum in an older StxChecksums file
         if [[ "$combined_checksums_file" ]] ; then
-            if look "$checksum " "$combined_checksums_file" >"$matching_checksums_file" ; then
+            if look "$checksum " "$combined_checksums_file" >"$matching_checksums_file" 2>/dev/null ; then
                 (
                     # As we read previosuly-archived files properties from StxChecksums,
                     # make sure they have not changed compared to the actual files on disk.
@@ -396,8 +401,8 @@ process_regfiles() {
 
         # source file's size & mtime
         local size mtime
-        size="$(echo "$line" | sed -n -r 's#.* size=([^[:space:]]+).*#\1#p')"
-        mtime="$(echo "$line"  | sed -n -r 's#.* mtime=([^[:space:]]+).*#\1#p')"
+        size="$(echo "$attr_line" | sed -n -r 's#.* size=([^[:space:]]+).*#\1#p')"
+        mtime="$(echo "$attr_line"  | sed -n -r 's#.* mtime=([^[:space:]]+).*#\1#p')"
 
         # copy it to $DST_DIR
         flock -s "$DST_DIR" echo "    COPY $name" >&2
@@ -467,14 +472,15 @@ process_other() {
     if [[ $XTRACE -eq 1 ]] ; then
         set -x
     fi
-    local line
+    local line attr_line
     for line in "$@" ; do
         local name
-        name="${line##*name=}"
+        name="${line#* name=}"
         [[ -n "$name" ]] || continue
+        attr_line="${line% name=*}"
 
         local type
-        type="$(echo "$line" | sed 's#^type=\(.\) .*#\1#g')"
+        type="$(echo "$attr_line" | sed 's#^type=\(.\) .*#\1#g')"
         [[ -n "$type" ]] || continue
 
         flock -s "$DST_DIR" echo "    CREATE type=$type $name" >&2
