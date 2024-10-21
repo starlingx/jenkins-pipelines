@@ -128,7 +128,7 @@ find_3rdparty_binaries() {
 }
 
 publish_3rdparty_binaries() {
-    local src_dir="$BUILD_OUTPUT_HOME/mirrors/starlingx/binaries"
+    local src_dir="$BUILD_HOME/mirrors/starlingx/binaries"
     local dst_dir="$PUBLISH_DIR/inputs/packages"
     local checksum_files_list_file="$TEMP_DIR/published_3rdparty_binaries_checksum_files"
     local checksum_file="$dst_dir/$CHECKSUMS_FILENAME"
@@ -165,7 +165,7 @@ publish_3rdparty_binaries() {
 }
 
 publish_3rdparty_sources() {
-    local src_root_dir="$BUILD_OUTPUT_HOME/mirrors/starlingx/sources"
+    local src_root_dir="$BUILD_HOME/mirrors/starlingx/sources"
     local dst_root_dir="$PUBLISH_DIR/inputs/sources"
     local checksum_files_list_file="$TEMP_DIR/published_3rdparty_sources_checksum_files"
     local req_sources_file="$BUILD_OUTPUT_HOME/$WORKSPACE_ROOT_SUBDIR/required_downloads/sources.txt"
