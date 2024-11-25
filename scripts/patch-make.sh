@@ -12,6 +12,7 @@ source $(dirname "$0")/lib/job_utils.sh
 require_job_env BUILD_HOME
 require_job_env SW_VERSION
 require_job_env PATCH_NUM
+require_job_env SIGN_PATCH
 
 load_build_env
 
@@ -29,6 +30,16 @@ if [ ! -z "${PATCH_NAME}" ]; then
     EXTRA_ARGS+=("--name ${PATCH_NAME}")
 fi
 
+# If patch needs to be signed by a remote signing server
+ENV_VARIABLES=''
+if [ ! -z "${SIGN_PATCH}" ]; then
+    # Variables usually set on build.conf
+    require_job_env SIGNING_SERVER
+    require_job_env SIGNING_USER
+    EXTRA_ARGS+=("--remote-sign")
+    ENV_VARIABLES="export SIGNING_SERVER=${SIGNING_SERVER};export SIGNING_USER=${SIGNING_USER};"
+fi
+
 # Build the patch
-stx_docker_cmd $DRY_RUN_ARG "patch-builder --recipe ${RECIPE_PATH} ${EXTRA_ARGS[*]}"
+stx_docker_cmd $DRY_RUN_ARG "${ENV_VARIABLES}patch-builder --recipe ${RECIPE_PATH} ${EXTRA_ARGS[*]}"
 

@@ -174,6 +174,11 @@ pipeline {
             'Used together with REMOTE_SERVER' +
             'e.g.: /localdisk/loadbuild/starlingx-master/latest_build'
         )
+        booleanParam(
+            name: 'SIGN_PATCH',
+            defaultValue: true,
+            description: 'Send patch to be signed by signing server.'
+        )
         string(
             name: 'SW_VERSION',
             description: 'Version of the build being used. e.g., XX.YY'

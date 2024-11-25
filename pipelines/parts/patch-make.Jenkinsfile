@@ -40,6 +40,9 @@ pipeline {
         booleanParam(
             name: 'DRY_RUN'
         )
+        booleanParam(
+            name: 'SIGN_PATCH'
+        )
         string (
             name: 'BUILD_HOME'
         )
