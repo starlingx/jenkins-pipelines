@@ -179,6 +179,11 @@ pipeline {
             defaultValue: true,
             description: 'Send patch to be signed by signing server.'
         )
+        booleanParam(
+            name: 'PATCH_BUILD',
+            defaultValue: true,
+            description: 'Flag that enable --reuse_maximum when build-packages. Meant to be used together with PKG_REUSE.'
+        )
         string(
             name: 'SW_VERSION',
             description: 'Version of the build being used. e.g., XX.YY'
@@ -284,8 +289,10 @@ or with paths relative to repo root:
                     }
                     steps {
                         // build and publish packages
-                        runPart("build-packages",[ booleanParam (name: 'PATCH_BUILD', value: true) ])
+                        runPart("build-packages")
                         runPart("publish-packages")
+                        // build iso
+                        runPart ("build-iso")
                     }
                 }
                 stage('PATCH:prepare') {

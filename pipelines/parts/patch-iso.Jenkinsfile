@@ -44,12 +44,6 @@ pipeline {
             name: 'DRY_RUN'
         )
         string(
-            name: 'REMOTE_SERVER'
-        )
-        string(
-            name: 'REMOTE_BUILD_HOME'
-        )
-        string(
             name: 'BUILD_HOME'
         )
     }
