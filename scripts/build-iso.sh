@@ -36,3 +36,6 @@ if $SIGN_ISO_FORMAL ; then
 fi
 notice "building STD ISO"
 stx_docker_cmd $DRY_RUN_ARG "build-image $build_img_args"
+
+python3 $(dirname "$0")/lib/packages_parser.py --input "$BUILD_HOME"/localdisk/workdir/starlingx/packages.yaml --csv-dest "$BUILD_HOME"/localdisk/deploy/iso-packages.csv || true
+# errors on the script are ignored
