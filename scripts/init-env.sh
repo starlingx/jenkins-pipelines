@@ -12,6 +12,13 @@ source "$SCRIPTS_DIR/lib/job_utils.sh"
 
 require_job_env BUILD_HOME
 
+info "SHELL=$SHELL"
+info "BUILD_HOME=$BUILD_HOME"
+ps -o user,group,pid,comm,etime
+ls -al $BUILD_HOME
+ls -al $(dirname $BUILD_HOME)
+ls -al $(dirname $(dirname $BUILD_HOME))
+
 if [[ -d "$BUILD_HOME" ]] ; then
     info "creating $BUILD_HOME"
     mkdir -p "$BUILD_HOME"
