@@ -14,10 +14,20 @@ require_job_env BUILD_HOME
 
 info "SHELL=$SHELL"
 info "BUILD_HOME=$BUILD_HOME"
+info "ps"
 ps -o user,group,pid,comm,etime
+info "id"
+id
+info "ls -al /"
+ls -al /
+info "ls -al /localdisk"
+ls -al /localdisk
+info "ls -al /localdisk/designer"
+ls -al /localdisk/designer
+info "ls -al /localdisk/designer/jenkins"
+ls -al /localdisk/designer/jenkins
+info "ls -al $BUILD_HOME"
 ls -al $BUILD_HOME
-ls -al $(dirname $BUILD_HOME)
-ls -al $(dirname $(dirname $BUILD_HOME))
 
 if [[ -d "$BUILD_HOME" ]] ; then
     info "creating $BUILD_HOME"
