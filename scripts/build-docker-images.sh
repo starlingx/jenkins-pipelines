@@ -28,6 +28,7 @@ require_job_env DOCKER_OS_LIST
 # Remove, or convert to bail/die after sufficient time has passed.
 if [[ -z "$BUILD_BRANCH_FOR_IMAGE_TAG" ]] ; then
     BUILD_BRANCH_FOR_IMAGE_TAG="${BUILD_BRANCH/#r\//rc-}"
+    BUILD_BRANCH_FOR_IMAGE_TAG="${BUILD_BRANCH_FOR_IMAGE_TAG/#f\//f-}"
 fi
 
 HOST_WORKSPACE="$BUILD_HOME/workspace"
