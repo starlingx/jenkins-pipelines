@@ -17,7 +17,7 @@ for spec in $DOCKER_REGISTRY_LOGIN_LIST ; do
     if [[ "$(parse_docker_registry "$spec" | awk '{print $1}')" == "docker.io" ]] ; then
         info "logging in to Docker Hub DOCKER_CONFIG=$DOCKER_CONFIG"
         if ! docker login </dev/null ; then
-            docker logout || true
+            #docker logout || true
             login_ok=0
             attempt=2
             while true ; do
@@ -26,7 +26,7 @@ for spec in $DOCKER_REGISTRY_LOGIN_LIST ; do
                     login_ok=1
                     break
                 fi
-                docker logout || true
+                #docker logout || true
                 let attempt++
                 if [[ $attempt -gt $DOCKER_LOGIN_ATTEMPTS ]] ; then
                     break
