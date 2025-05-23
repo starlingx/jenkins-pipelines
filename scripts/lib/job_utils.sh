@@ -325,7 +325,7 @@ docker_login() {
             DOCKER_LOGIN_ATTEMPTS='@@DOCKER_LOGIN_ATTEMPTS@@'
             echo "logging in to docker registry $DOCKER_REG_LABEL" >&2
             if ! docker login $DOCKER_REG </dev/null ; then
-                docker logout || true
+                #docker logout || true
                 login_ok=0
                 attempt=2
                 while true ; do
@@ -334,7 +334,7 @@ docker_login() {
                         login_ok=1
                         break
                     fi
-                    docker logout $DOCKER_REG || true
+                    #docker logout $DOCKER_REG || true
                     let attempt++
                     if [[ $attempt -gt $DOCKER_LOGIN_ATTEMPTS ]] ; then
                         break
