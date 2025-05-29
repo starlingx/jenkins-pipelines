@@ -143,6 +143,7 @@ fi
 
 # find image dirs relative to WORKSPACE_ROOT
 declare -a image_dirs
+declare -a extra_image_dirs
 if [[ $use_managed_image_list -eq 0 ]] ; then
     if [[ -d "$WORKSPACE_ROOT/std/build-images" ]] ; then
         image_dirs+=("std/build-images")
@@ -153,17 +154,30 @@ if [[ $use_managed_image_list -eq 0 ]] ; then
     # copy any extra image-*.lst files to workspace so that
     # build containers can see them
     if [[ -n "$EXTRA_IMAGE_RECORD_DIR" ]] ; then
-        info "looking for extra image records in $EXTRA_IMAGE_RECORD_DIR"
-        ( cd "$EXTRA_IMAGE_RECORD_DIR" ; ) || exit 1
         if ! $DRY_RUN ; then
             rm -rf --one-file-system "$WORKSPACE_ROOT/extra-image-records"/*
             mkdir -p "$WORKSPACE_ROOT/extra-image-records"
-            find "$EXTRA_IMAGE_RECORD_DIR" \
-                    -mindepth 1 -maxdepth 1 -name 'images-*.lst' \
-                    -exec \cp -v --force --preserve=links --no-dereference -t "$WORKSPACE_ROOT/extra-image-records" '{}' '+' \
-                || exit 1
-            image_dirs+=('extra-image-records')
+            extra_image_dirs+=('extra-image-records')
         fi
+        let extra_dir_index=0 || :
+
+        # Look for extra image lists and copy them into extra-image-records directory.
+        # Process them in reverse order, because the last list takes precedence
+        # (see cgcs-root/build-tools/build-helm-charts.sh)
+        # Also: rename while copying by adding a directory index (integer) to make
+        # sure like-named files don't overwrite each other.
+        for extra_dir in $(echo "$EXTRA_IMAGE_RECORD_DIR" | sed 's/,/ /g' | sed 's/ /\n/g' | tac | grep -v -E '^\s*$') ; do
+            extra_dir_index_padded=$(printf '%03d' "$extra_dir_index")
+            info "looking for extra image records in $extra_dir"
+            ( cd "$extra_dir" ; ) || exit 1
+            if ! $DRY_RUN ; then
+                for list_file in $(find -H "$extra_dir" -mindepth 1 -maxdepth 1 -name 'images-*.lst') ; do
+                    list_file_basename=$(basename "$list_file")
+                    \cp -v "${list_file}" "$WORKSPACE_ROOT/extra-image-records/${extra_dir_index_padded}-extra-${list_file_basename}" || exit 1
+                done
+            fi
+            let extra_dir_index++ || :
+        done
     fi
 fi
 
@@ -187,7 +201,7 @@ mkdir -p "$tmp_output_dir"
 
 # replace image tags in the main helm chart with the images generated
 # by this build
-if [[ ( "${#image_dirs[@]}" -gt 0 || "$use_managed_image_list" -eq 1 ) && -n "${MAIN_HELM_CHARTS}" ]] ; then
+if [[ ( "${#image_dirs[@]}" -gt 0 || "${#extra_image_dirs[@]}" -gt 0 || "$use_managed_image_list" -eq 1 ) && -n "${MAIN_HELM_CHARTS}" ]] ; then
     for build_stream in $BUILD_STREAMS ; do
         for build_tag in $BUILD_TAGS ; do
             for os in $DOCKER_BASE_OS ; do
@@ -201,8 +215,19 @@ if [[ ( "${#image_dirs[@]}" -gt 0 || "$use_managed_image_list" -eq 1 ) && -n "${
                         if [[ $use_managed_image_list -eq 1 ]] ; then
                             find "managed-image-lists" -type f
                         else
+                            # Extra images first, because they have lower priority
+                            find "${extra_image_dirs[@]}" \
+                                -mindepth 1 -maxdepth 1 \
+                                       -name "[0-9]*-extra-images-${label}.lst" \
+                                    -o -name "[0-9]*-extra-images-${distroless_label}.lst" \
+                                | sort
+                            check_pipe_status || exit 1
+                            # This build's images last
                             find "${image_dirs[@]}"  \
-                                -mindepth 1 -maxdepth 1 -name "images-${label}.lst" -o -name "images-${distroless_label}.lst"
+                                -mindepth 1 -maxdepth 1 \
+                                       -name "images-${label}.lst" \
+                                    -o -name "images-${distroless_label}.lst"
+                            check_pipe_status || exit 1
                         fi
                     ) | while read image_list_file ; do
                         echo -n "${sep}\$MY_WORKSPACE/${image_list_file}"
