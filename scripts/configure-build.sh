@@ -78,6 +78,16 @@ source ./import-stx
 stx config --add builder.myuname "$USER"
 stx config --add builder.uid "$USER_ID"
 
+if [[ -n "$OS_ID" ]] ; then
+    stx config --add builder.os_id "$OS_ID"
+fi
+if [[ -n "$OS_CODENAME" ]] ; then
+    stx config --add builder.os_codename "$OS_CODENAME"
+fi
+if [[ -n "$OS_ARCH" ]] ; then
+    stx config --add builder.os_arch "$OS_ARCH"
+fi
+
 # Embedded in ~/localrc of the build container
 stx config --add project.gituser "$USER_NAME"
 stx config --add project.gitemail $USER_EMAIL

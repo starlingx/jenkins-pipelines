@@ -9,6 +9,15 @@ BUILD_USER="jenkins"
 USER_NAME="Jenkins"
 USER_EMAIL="davlet.panech@windriver.com"
 
+# build OS ... e.g. debian...
+OS_ID="debian"
+
+# Build OS release codename ... e.g. bullseye, trixie
+OS_CODENAME="bullseye"
+
+# Build architecture... e.g. amd64, arm64 
+OS_ARCH="amd64"
+
 # Branch name, used as part of build directories & artifacts
 BUILD_BRANCH="master"
 
@@ -95,7 +104,7 @@ BUILD_OUTPUT_ROOT_URL="http://$(hostname -f):8088${BUILD_OUTPUT_ROOT}"
 # Create latest symlink in:    $PUBLISH_ROOT/latest_build 
 
 # StarlingX Mirror: publish to a location outside of the archive directory
-#PUBLISH_ROOT="/export/mirrors/$PROJECT_ID/$MANIFEST_BRANCH/debian/monolithic"
+#PUBLISH_ROOT="/export/mirror/$PROJECT_ID/$MANIFEST_BRANCH/${OS_ID}/${OS_CODENAME}/${OS_ARCH}/monolithic"
 #PUBLISH_ROOT_URL="http://$(hostname -f):8088${PUBLISH_ROOT}"
 #PUBLISH_SUBDIR=""                 # may be empty
 #PUBLISH_LATEST_LINK=true          # create latest symlink?
