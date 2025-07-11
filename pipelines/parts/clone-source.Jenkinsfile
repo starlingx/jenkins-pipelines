@@ -47,6 +47,10 @@ pipeline {
             name: 'PATCH_LIST',
             defaultValue: '-'
         )
+        text (
+            name: 'PATCH_TOPIC',
+            defaultValue: '-'
+        )
     }
     stages {
         stage ("clone-source") {

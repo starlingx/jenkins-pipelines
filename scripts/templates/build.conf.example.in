@@ -257,8 +257,10 @@ EXTRA_HELM_CHART_PACKAGES=
 #
 IGNORE_HELM_CHARTS=
 
-# Directory containing additional image names & tags to be replaced in
-# helm charts
+# Directories containing additional image names & tags to be replaced in
+# helm charts, space or comma-separated. The order matters; if an image
+# exists in multiple list files/directories, the earlier one from this
+# list takes precedence.
 EXTRA_IMAGE_RECORD_DIR=
 
 #
