@@ -103,8 +103,17 @@ fi
 if [[ -n "$DEBIAN_SECURITY_SNAPSHOT_BASE" ]] ; then
     stx config --add project.debian_security_snapshot_base "$DEBIAN_SECURITY_SNAPSHOT_BASE"
 fi
-if [[ -n "$STX_MIRROR_URL" ]] ; then
-    stx config --add repomgr.stx_mirror_url "$STX_MIRROR_URL"
+if [[ -n "$OS_MIRROR_URL" ]] ; then
+    stx config --add repomgr.os_mirror_url "$OS_MIRROR_URL"
+fi
+if [[ -n "$OS_MIRROR_DIST_PATH" ]] ; then
+    stx config --add repomgr.os_mirror_dist_path "$OS_MIRROR_DIST_PATH"
+fi
+if [[ -n "$LAT_MIRROR_URL" ]] ; then
+    stx config --add repomgr.lat_mirror_url "$LAT_MIRROR_URL"
+fi
+if [[ -n "$LAT_MIRROR_LAT_PATH" ]] ; then
+    stx config --add repomgr.lat_mirror_lat_path "$LAT_MIRROR_LAT_PATH"
 fi
 
 notice "$PWD/stx.conf"

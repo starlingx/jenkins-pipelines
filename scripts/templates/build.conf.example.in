@@ -51,7 +51,10 @@ BUILD_PACKAGES_ITERATIONS=3
 # Leave them empty to use the defaults hard-coded in stx/tools
 DEBIAN_SNAPSHOT_BASE="http://https://snapshot.debian.org/archive/debian"
 DEBIAN_SECURITY_SNAPSHOT_BASE="https://snapshot.debian.org/archive/debian-security"
-STX_MIRROR_URL="https://mirror.starlingx.windriver.com/mirror"
+OS_MIRROR_URL="https://mirror.starlingx.windriver.com/mirror"
+OS_MIRROR_DIST_PATH="debian/debian/"
+LAT_MIRROR_URL="https://mirror.starlingx.windriver.com/mirror"
+LAT_MIRROR_LAT_PATH="lat-sdk/"
 
 # Signing server for formal ISO and secureboot signing (see below)
 SIGNING_SERVER="some.host.org"
