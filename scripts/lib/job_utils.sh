@@ -35,7 +35,7 @@ export REPO_TRACE=0
 
 # docker images
 SAFE_RSYNC_DOCKER_IMG="servercontainers/rsync:3.1.3"
-COREUTILS_DOCKER_IMG="starlingx/jenkins-pipelines-coreutils:20230529"
+COREUTILS_DOCKER_IMG="starlingx/jenkins-pipelines-coreutils:20250709"
 
 notice() {
     ( set +x ; print_log -i --notice "$@" ; )

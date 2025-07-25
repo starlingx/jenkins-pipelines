@@ -109,13 +109,14 @@ do_archive_dir() {
                 tmp_dir="$BUILD_HOME/tmp/archive-misc"
                 rm -rf "$tmp_dir/$id"
                 mkdir -p "$tmp_dir/$id"
-                cp -a "$THIS_DIR/helpers/archive-dir.sh" "$tmp_dir/"
+                cp -a "$THIS_DIR/helpers/archive-dir.py" "$tmp_dir/"
                 local archive_args=()
                 if [[ "$spec_method" == "checksum-hardlink" ]] ; then
                     local old_checksums_file_list="$tmp_dir/$id/old_checksums_file.list"
                     local find_func=find_old_checksum_files__$id
                     $find_func >"$old_checksums_file_list"
-                    archive_args+=("--checksum-hardlink" "$old_checksums_file_list")
+                    archive_args+=("--checksum-hardlink")
+                    archive_args+=("--old-index-files-from=$old_checksums_file_list")
                     local extra_checksums_file
                     for extra_checksums_file in "$@" ; do
                         print_regfile_name_if_exists "$extra_checksums_file"
@@ -132,10 +133,10 @@ do_archive_dir() {
                 local src_dir="$BUILD_HOME/$dir"
                 local dst_dir="$BUILD_OUTPUT_HOME/$dir"
                 maybe_run mkdir -p "$dst_dir"
-                safe_docker_run $DRY_RUN_ARG --writeable-archive-root --rm "$COREUTILS_DOCKER_IMG" "$tmp_dir/archive-dir.sh" \
+                safe_docker_run $DRY_RUN_ARG --writeable-archive-root --rm "$COREUTILS_DOCKER_IMG" "$tmp_dir/archive-dir.py" \
                     "${archive_args[@]}" \
                     -j ${PARALLEL_CMD_JOBS:-1} \
-                    --output-checksums "$BUILD_OUTPUT_HOME/$dir/$CHECKSUMS_FILENAME" \
+                    --output-checksums="$BUILD_OUTPUT_HOME/$dir/$CHECKSUMS_FILENAME" \
                     "$src_dir" \
                     "$dst_dir" \
                     "$tmp_dir/$id"
