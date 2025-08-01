@@ -171,5 +171,5 @@ safe_copy_dir $DRY_RUN_ARG $VERBOSE_ARG \
 
 # Link or copy big directories
 do_archive_dir "mirrors"
-do_archive_dir "aptly" "$BUILD_OUTPUT_HOME/mirrors/$CHECKSUMS_FILENAME"
+do_archive_dir "aptly"
 do_archive_dir "docker"
