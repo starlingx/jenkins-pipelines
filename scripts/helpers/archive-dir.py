@@ -540,7 +540,8 @@ def copy_one_file(fi:FileInfo)->tuple:
                     dst_stat = os.stat(dst_path, follow_symlinks=False)
                     # (REL_PATH, FULL_PATH, CHECKSUM, STAT_RES, LINKED, COPIED, SKIPPED)
                     return (fi.rel_path, old_path, fi.checksum, dst_stat, 1, 0, 0)
-                break
+                log_debug('%s: skipping link candidate because its attributes don\'t match our file: (ours/theirs) uid=%d/%d gid=%d/%d size=%d/%d mode=%d/%d' %
+                          (old_path, new_uid, old_st.st_uid, new_gid, old_st.st_gid, fi.size, old_st.st_size, fi.mode, old_st.st_mode))
             except OSError as e:
                 log_warn('link(old_path,dst_path): %s' % str(e))
 
