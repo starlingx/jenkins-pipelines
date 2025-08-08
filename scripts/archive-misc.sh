@@ -123,7 +123,7 @@ do_archive_dir() {
                     done >>"$old_checksums_file_list"
                 fi
                 if $SHELL_XTRACE ; then
-                    archive_args+=("--xtrace")
+                    archive_args+=("--verbose")
                 fi
 
                 #local egid
