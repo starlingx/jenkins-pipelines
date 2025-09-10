@@ -323,6 +323,7 @@ or with paths relative to repo root:
                         when { expression { params.BUILD_ISO } }
                         steps { script {
                             runPart ("build-iso")
+                            runPart ("sign-iso")
                             runPart ("publish-iso")
                             sh ("BUILD_STATUS=success ${Constants.SCRIPTS_DIR}/create-latest-iso-symlinks.sh")
                         } }

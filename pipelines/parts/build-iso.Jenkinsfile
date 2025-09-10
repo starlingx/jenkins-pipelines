@@ -50,11 +50,6 @@ pipeline {
                 sh ("${Constants.SCRIPTS_DIR}/build-iso.sh")
             }
         }
-        stage ("sign-iso") {
-            steps {
-                sh ("${Constants.SCRIPTS_DIR}/sign-iso.sh")
-            }
-        }
     }
     post {
         always {
