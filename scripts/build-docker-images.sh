@@ -30,6 +30,10 @@ if [[ -z "$BUILD_BRANCH_FOR_IMAGE_TAG" ]] ; then
     BUILD_BRANCH_FOR_IMAGE_TAG="${BUILD_BRANCH/#r\//rc-}"
 fi
 
+if [[ -z "$BASE_IMAGE_TAG_PREFIX" ]] ; then
+    BASE_IMAGE_TAG_PREFIX="$BUILD_BRANCH_FOR_IMAGE_TAG"
+fi
+
 HOST_WORKSPACE="$BUILD_HOME/workspace"
 
 wheels_file="std/build-wheels-$DOCKER_BASE_OS-$BUILD_STREAM/stx-$DOCKER_BASE_OS-$BUILD_STREAM-wheels.tar"
@@ -52,7 +56,7 @@ declare -a cmd=(
 if [[ -n "$DOCKER_IMAGE_BASE" ]] ; then
     cmd+=("--base=$DOCKER_IMAGE_BASE")
 elif $BUILD_DOCKER_BASE_IMAGE ; then
-    base_image_tag="${BUILD_BRANCH_FOR_IMAGE_TAG}-${BUILD_STREAM}-$TIMESTAMP"
+    base_image_tag="${BASE_IMAGE_TAG_PREFIX}-${BUILD_STREAM}-$TIMESTAMP"
     docker_base_image="$DOCKER_REGISTRY_ORG/stx-$DOCKER_BASE_OS:$base_image_tag"
     if [[ -n "$DOCKER_REGISTRY" ]] ; then
         docker_base_image="$DOCKER_REGISTRY/$docker_base_image"

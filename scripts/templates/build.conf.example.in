@@ -26,6 +26,13 @@ BUILD_BRANCH="master"
 # rc-stx.8.0
 BUILD_BRANCH_FOR_IMAGE_TAG="${BUILD_BRANCH/#r\//rc-}"
 
+# Prefix for the base image tag, ie: stx-debian:PREFIX-stable-TIMESTAMP
+# This applies only to the base image, ie stx-debian
+# Example for openstack builds:
+#   master-openstack => stx-debian:master-openstack-debian-TIMESTAMP
+# If empty we will use BUILD_BRANCH_FOR_IMAGE_TAG.
+BASE_IMAGE_TAG_PREFIX=
+
 # Project name, must be unique for a given BUILD_USER
 PROJECT_ID="dpanech-debian"
 
