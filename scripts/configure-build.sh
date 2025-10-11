@@ -87,6 +87,9 @@ fi
 if [[ -n "$OS_ARCH" ]] ; then
     stx config --add builder.os_arch "$OS_ARCH"
 fi
+if [[ -n "$OS_VERSION" ]] ; then
+    stx config --add project.debian_version "$OS_VERSION"
+fi
 
 # Embedded in ~/localrc of the build container
 stx config --add project.gituser "$USER_NAME"
@@ -97,6 +100,9 @@ stx config --add project.name "$PROJECT"
 stx config --add project.proxy false
 
 # debian distro & urls
+if [[ -n "$DEBIAN_SNAPSHOT_TIMESTAMP" ]] ; then
+    stx config --add project.debian_snapshot_timestamp "$DEBIAN_SNAPSHOT_TIMESTAMP"
+fi
 if [[ -n "$DEBIAN_SNAPSHOT_BASE" ]] ; then
     stx config --add project.debian_snapshot_base "$DEBIAN_SNAPSHOT_BASE"
 fi
