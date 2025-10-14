@@ -6,6 +6,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+set -x
 set -e
 source $(dirname "$0")/lib/job_utils.sh
 
@@ -73,7 +74,12 @@ cat "$build_info_file"
 
 cd "$BUILD_HOME/repo/stx-tools"
 rm -f stx.conf
-unset DEBIAN_DISTRIBUTION DEBIAN_SNAPSHOT DEBIAN_SECURITY_SNAPSHOT
+
+# The following line breaks concurrent builds of trixie
+# as down stream code will default to bullseye.  
+# Why did we ever unset these variables in the first place?
+# unset DEBIAN_DISTRIBUTION DEBIAN_SNAPSHOT DEBIAN_SECURITY_SNAPSHOT
+
 source ./import-stx
 stx config --add builder.myuname "$USER"
 stx config --add builder.uid "$USER_ID"
@@ -83,6 +89,9 @@ if [[ -n "$OS_ID" ]] ; then
 fi
 if [[ -n "$OS_CODENAME" ]] ; then
     stx config --add builder.os_codename "$OS_CODENAME"
+fi
+if [[ -n "$DEBIAN_DISTRIBUTION" ]] ; then
+    stx config --add project.debian_distribution "$DEBIAN_DISTRIBUTION"
 fi
 if [[ -n "$OS_ARCH" ]] ; then
     stx config --add builder.os_arch "$OS_ARCH"

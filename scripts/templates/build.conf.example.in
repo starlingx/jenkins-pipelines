@@ -14,9 +14,11 @@ OS_ID="debian"
 
 # Build OS release codename ... e.g. bullseye, trixie
 OS_CODENAME="bullseye"
+DEBIAN_DISTRIBUTION="bullseye"
 
 # Build architecture... e.g. amd64, arm64 
 OS_ARCH="amd64"
+OS_VERSION="11.3"
 
 # Branch name, used as part of build directories & artifacts
 BUILD_BRANCH="master"
