@@ -169,6 +169,12 @@ safe_copy_dir $DRY_RUN_ARG $VERBOSE_ARG \
     "${exclude_args[@]}" \
     "$BUILD_HOME/" "$BUILD_OUTPUT_HOME/"
 
+# Copy DOCKER_IMAGE_BASE_INFO if it exists (for traceability)
+if [[ -f "$BUILD_HOME/DOCKER_IMAGE_BASE_INFO" ]] ; then
+    notice "archiving DOCKER_IMAGE_BASE_INFO"
+    maybe_run cp "$BUILD_HOME/DOCKER_IMAGE_BASE_INFO" "$BUILD_OUTPUT_HOME/DOCKER_IMAGE_BASE_INFO"
+fi
+
 # Link or copy big directories
 do_archive_dir "mirrors"
 do_archive_dir "aptly"

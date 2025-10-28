@@ -133,3 +133,21 @@ fi
 
 notice "$PWD/stx.conf"
 cat stx.conf
+
+######################################################
+# Docker Base Image Discovery
+######################################################
+
+# Discover latest base Docker image if DOCKER_IMAGE_BASE uses 'latest' tag
+# DOCKER_IMAGE_BASE is loaded into environment by load_build_env (from build.conf)
+if [[ -n "$DOCKER_IMAGE_BASE" ]] ; then
+    notice "Discovering base Docker image: $DOCKER_IMAGE_BASE"
+    if python3 "$SCRIPTS_DIR/helpers/discover-base-build.py" "$DOCKER_IMAGE_BASE" ; then
+        info "Base image discovery completed successfully"
+    else
+        warn "Base image discovery failed or skipped"
+    fi
+else
+    # Clean up stale metadata when DOCKER_IMAGE_BASE is not set
+    rm -f "$BUILD_HOME/DOCKER_IMAGE_BASE_INFO"
+fi

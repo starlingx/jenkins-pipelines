@@ -52,6 +52,11 @@ declare -a cmd=(
     "--latest"
 )
 
+# Use resolved DOCKER_IMAGE_BASE if discovery ran, otherwise use original from build.conf
+if [[ -f "$BUILD_HOME/DOCKER_IMAGE_BASE_INFO" ]] ; then
+    source "$BUILD_HOME/DOCKER_IMAGE_BASE_INFO"
+fi
+
 # Base image provided by build parameter
 if [[ -n "$DOCKER_IMAGE_BASE" ]] ; then
     cmd+=("--base=$DOCKER_IMAGE_BASE")
