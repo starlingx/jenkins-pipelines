@@ -10,6 +10,8 @@ set -e
 source $(dirname "$0")/lib/job_utils.sh
 source $(dirname "$0")/lib/retries.sh
 
+require_job_env OS_ID
+require_job_env OS_CODENAME
 require_job_env BUILD_HOME
 require_job_env DRY_RUN
 require_job_env USE_DOCKER_CACHE
@@ -40,7 +42,8 @@ base_image_latest_tag="${BASE_IMAGE_TAG_PREFIX}-${BUILD_STREAM}-latest"
 
 declare -a cmd=(
     "./build-stx-base.sh"
-    "--os=$DOCKER_BASE_OS"
+    "--os=$OS_ID"
+    "--os-codename=$OS_CODENAME"
     "--version=$base_image_tag"
     "--attempts=$DOCKER_BUILD_RETRY_COUNT"
     "--retry-delay=$DOCKER_BUILD_RETRY_DELAY"

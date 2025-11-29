@@ -21,6 +21,8 @@ declare_job_env DOCKER_IMAGE_BASE
 
 load_build_env
 
+require_job_env OS_ID
+require_job_env OS_CODEMANE
 require_job_env DOCKER_BASE_OS
 require_job_env DOCKER_OS_LIST
 
@@ -37,12 +39,18 @@ fi
 
 HOST_WORKSPACE="$BUILD_HOME/workspace"
 
-wheels_file="std/build-wheels-$DOCKER_BASE_OS-$BUILD_STREAM/stx-$DOCKER_BASE_OS-$BUILD_STREAM-wheels.tar"
+wheels_dir="std/build-wheels-$OS_ID-$OS_CODEMANE-$BUILD_STREAM
+if [ ! -d wheels_dir ]; then
+    wheels_dir="std/build-wheels-$OS_ID-$BUILD_STREAM
+fi
+wheels_file="$wheels_dir/stx-$DOCKER_BASE_OS-$BUILD_STREAM-wheels.tar"
 
 #require_file "$HOST_WORKSPACE/$wheels_file"
 
 declare -a cmd=(
     "./build-stx-images.sh"
+    "--os=$OS_ID"
+    "--os-codename=$OS_CODENAME"
     "--os-label=$DOCKER_BASE_OS"
     "--attempts=$DOCKER_BUILD_RETRY_COUNT"
     "--retry-delay=$DOCKER_BUILD_RETRY_DELAY"

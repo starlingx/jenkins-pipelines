@@ -49,7 +49,8 @@ wheels_required() {
         local os
         for os in $DOCKER_OS_LIST ; do
             local inc
-            for inc in $(find "$REPO_ROOT/$proj" -maxdepth 2 -type f -name "${os}_${BUILD_STREAM}_docker_images.inc") ; do
+            for inc in $(find "$REPO_ROOT/$proj" -maxdepth 2 -type f -name "${os}_${BUILD_STREAM}_docker_images.inc" \
+                                                                  -o -name "${os}_$(OS_CODENAME)_${BUILD_STREAM}_docker_images.inc") ; do
                 local basedir
                 local dir
                 basedir="$(dirname "$inc")"
@@ -77,7 +78,8 @@ fi
 
 cmd=(
     "./build-wheel-tarball.sh"
-    "--os=$DOCKER_BASE_OS"
+    "--os=$OS_ID"
+    "--os-codename=$OS_CODENAME"
     "--stream=$BUILD_STREAM"
     "--attempts=$DOCKER_BUILD_RETRY_COUNT"
     "--retry-delay=$DOCKER_BUILD_RETRY_DELAY"
