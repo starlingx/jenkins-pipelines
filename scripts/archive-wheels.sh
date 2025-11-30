@@ -13,6 +13,9 @@ require_job_env BUILD_STREAM
 
 load_build_env
 
+require_job_env OS_ID
+require_job_env OS_CODENAME
+
 #VERBOSE_ARG="--verbose"
 
 mkdir -p "$BUILD_OUTPUT_HOME"

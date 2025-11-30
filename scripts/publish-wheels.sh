@@ -15,6 +15,9 @@ require_job_env BUILD_STREAM
 
 load_build_env
 
+require_job_env OS_ID
+require_job_env OS_CODENAME
+
 $DRY_RUN && bail "DRY_RUN not supported, bailing out" || :
 
 src_dir="$BUILD_HOME/workspace/std/build-wheels-$OS_ID-$OS_CODENAME-$BUILD_STREAM"

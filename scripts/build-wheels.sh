@@ -8,6 +8,7 @@
 
 set -e
 source $(dirname "$0")/lib/job_utils.sh
+
 require_job_env BUILD_HOME
 require_job_env USE_DOCKER_CACHE
 require_job_env DRY_RUN
@@ -16,6 +17,9 @@ require_job_env FORCE_BUILD_WHEELS
 declare_job_env DOCKER_IMAGE_LIST
 
 load_build_env
+
+require_job_env OS_ID
+require_job_env OS_CODENAME
 
 BUILD_STREAM=stable
 DOCKER_IMAGE_LIST=$(trim $(echo $DOCKER_IMAGE_LIST | sed 's/,,*/ /g'))

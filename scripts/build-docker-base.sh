@@ -10,8 +10,6 @@ set -e
 source $(dirname "$0")/lib/job_utils.sh
 source $(dirname "$0")/lib/retries.sh
 
-require_job_env OS_ID
-require_job_env OS_CODENAME
 require_job_env BUILD_HOME
 require_job_env DRY_RUN
 require_job_env USE_DOCKER_CACHE
@@ -21,6 +19,9 @@ declare_job_env PUBLISH_ROOT_URL
 declare_job_env DOCKER_IMAGE_BASE
 
 load_build_env
+
+require_job_env OS_ID
+require_job_env OS_CODENAME
 
 if [[ -n "$DOCKER_IMAGE_BASE" ]] ; then
     bail "DOCKER_IMAGE_BASE is set, bailing out"
