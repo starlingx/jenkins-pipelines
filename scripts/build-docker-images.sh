@@ -22,7 +22,7 @@ declare_job_env DOCKER_IMAGE_BASE
 load_build_env
 
 require_job_env OS_ID
-require_job_env OS_CODEMANE
+require_job_env OS_CODENAME
 require_job_env DOCKER_BASE_OS
 require_job_env DOCKER_OS_LIST
 
@@ -39,7 +39,7 @@ fi
 
 HOST_WORKSPACE="$BUILD_HOME/workspace"
 
-wheels_dir="std/build-wheels-$OS_ID-$OS_CODEMANE-$BUILD_STREAM
+wheels_dir="std/build-wheels-$OS_ID-$OS_CODENAME-$BUILD_STREAM
 if [ ! -d wheels_dir ]; then
     wheels_dir="std/build-wheels-$OS_ID-$BUILD_STREAM
 fi

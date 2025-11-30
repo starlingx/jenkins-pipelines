@@ -13,7 +13,7 @@ source $(dirname "$0")/lib/job_utils.sh
 load_build_env
 
 require_job_env OS_ID
-require_job_env OS_CODEMANE
+require_job_env OS_CODENAME
 
 # Convert $TIMESTAMP to a string similar to
 #   2022-09-09 14:29:05 +0000
