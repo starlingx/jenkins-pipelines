@@ -127,6 +127,51 @@ PUBLISH_ROOT_URL="http://$(hostname -f):8088${PUBLISH_ROOT}"
 PUBLISH_SUBDIR="export"            # may be empty
 PUBLISH_LATEST_LINK=false          # create latest symlink?
 
+################################################################################
+# LAT SDK Cache Configuration
+################################################################################
+# LAT_SDK_CACHE_DISABLE: Control LAT SDK caching behavior
+#
+# Default: Cache is ENABLED (LAT_SDK_CACHE_DISABLE=0)
+#
+# Values:
+#   0 = Enable cache (default)
+#   1 = Disable cache (useful for testing clean downloads)
+#
+# Uncomment to disable cache:
+# LAT_SDK_CACHE_DISABLE=1
+
+################################################################################
+# LAT_SDK_CACHE_DIR: Directory to store LAT SDK cache files
+#
+# Default (auto-detected):
+#   - Jenkins/CI: /localdisk/loadbuild/$USER/.lat-sdk-cache (shared location)
+#   - Local dev:  cache/lat (relative to $BUILD_HOME)
+#
+# Path behavior:
+#   - Relative path (no leading /): relative to $BUILD_HOME
+#     Example: cache/lat -> $BUILD_HOME/cache/lat
+#
+#   - Absolute path (with leading /): used as-is
+#     Example: /opt/shared-cache/lat -> /opt/shared-cache/lat
+#
+# Use cases:
+#   - Shared cache (Jenkins default): /localdisk/loadbuild/$USER/.lat-sdk-cache
+#   - Per-project cache (local default): cache/lat
+#   - Custom location: /mnt/fast-ssd/cache/lat
+#
+# Uncomment to override default location:
+# LAT_SDK_CACHE_DIR=/localdisk/loadbuild/$USER/.lat-sdk-cache
+
+################################################################################
+# Notes:
+# - Cache is enabled by default in all environments
+# - SHA256 validation ensures cache integrity
+# - Invalid cache files are automatically deleted and re-downloaded
+# - Cache size: ~571 MB per LAT SDK version
+# - Multiple versions can coexist in cache directory
+################################################################################
+
 #
 # Archiving of some of the following directories is handled specially:
 #   aptly
