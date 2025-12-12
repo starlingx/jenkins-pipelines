@@ -54,7 +54,7 @@ wheels_required() {
         for os in $DOCKER_OS_LIST ; do
             local inc
             for inc in $(find "$REPO_ROOT/$proj" -maxdepth 2 -type f -name "${os}_${BUILD_STREAM}_docker_images.inc" \
-                                                                  -o -name "${os}_$(OS_CODENAME)_${BUILD_STREAM}_docker_images.inc") ; do
+                                                                  -o -name "${os}_${OS_CODENAME}_${BUILD_STREAM}_docker_images.inc") ; do
                 local basedir
                 local dir
                 basedir="$(dirname "$inc")"
