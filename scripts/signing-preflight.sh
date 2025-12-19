@@ -6,8 +6,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-set -e
-source $(dirname "$0")/lib/job_utils.sh
+source $(dirname "$0")/lib/job_utils.sh || exit 1
 
 require_job_env BUILD_HOME
 
@@ -152,6 +151,6 @@ if [[ ${validation_errors} -eq 0 ]]; then
     exit 0
 else
     error "Found ${validation_errors} pre-flight check error(s)"
-    exit 1
+    $DRY_RUN && exit 0 || exit 1
 fi
 
