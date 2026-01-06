@@ -27,7 +27,7 @@ sign_iso() {
 
     # Job is configured to sign the ISO with formal keys
     if $SIGN_ISO_FORMAL ; then
-        [[ -n "$SIGNING_SERVER" ]] || die "SECUREBOOT_FORMAL requires SIGNING_SERVER"
+        [[ -n "$SIGNING_SERVER" ]] || die "SIGN_ISO_FORMAL requires SIGNING_SERVER"
         (
             export MY_REPO=$REPO_ROOT/cgcs-root
             export MY_WORKSPACE=$WORKSPACE_ROOT

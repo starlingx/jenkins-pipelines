@@ -25,6 +25,16 @@ for spec in $DOCKER_REGISTRY_LOGIN_LIST ; do
     fi
 done
 
+# Export LAT SDK cache configuration if set in build.conf
+# These variables are sourced from build.conf but not automatically exported,
+# so we need to export them explicitly for stx-init-env to see them
+if [[ -n "$LAT_SDK_CACHE_DISABLE" ]]; then
+    export LAT_SDK_CACHE_DISABLE
+fi
+if [[ -n "$LAT_SDK_CACHE_DIR" ]]; then
+    export LAT_SDK_CACHE_DIR
+fi
+
 # build or download containers
 cache_opts=
 if $BUILDER_USE_DOCKER_CACHE ; then

@@ -8,6 +8,7 @@
 
 set -e
 source $(dirname "$0")/lib/job_utils.sh
+
 require_job_env BUILD_HOME
 require_job_env USE_DOCKER_CACHE
 require_job_env DRY_RUN
@@ -16,6 +17,9 @@ require_job_env FORCE_BUILD_WHEELS
 declare_job_env DOCKER_IMAGE_LIST
 
 load_build_env
+
+require_job_env OS_ID
+require_job_env OS_CODENAME
 
 BUILD_STREAM=stable
 DOCKER_IMAGE_LIST=$(trim $(echo $DOCKER_IMAGE_LIST | sed 's/,,*/ /g'))
@@ -49,7 +53,8 @@ wheels_required() {
         local os
         for os in $DOCKER_OS_LIST ; do
             local inc
-            for inc in $(find "$REPO_ROOT/$proj" -maxdepth 2 -type f -name "${os}_${BUILD_STREAM}_docker_images.inc") ; do
+            for inc in $(find "$REPO_ROOT/$proj" -maxdepth 2 -type f -name "${os}_${BUILD_STREAM}_docker_images.inc" \
+                                                                  -o -name "${os}_${OS_CODENAME}_${BUILD_STREAM}_docker_images.inc") ; do
                 local basedir
                 local dir
                 basedir="$(dirname "$inc")"
@@ -77,7 +82,8 @@ fi
 
 cmd=(
     "./build-wheel-tarball.sh"
-    "--os=$DOCKER_BASE_OS"
+    "--os=$OS_ID"
+    "--os-codename=$OS_CODENAME"
     "--stream=$BUILD_STREAM"
     "--attempts=$DOCKER_BUILD_RETRY_COUNT"
     "--retry-delay=$DOCKER_BUILD_RETRY_DELAY"

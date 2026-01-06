@@ -240,6 +240,14 @@ or with paths relative to repo root:
 </code></pre>
             '''
         )
+        text (
+            name: 'PATCH_TOPIC',
+            defaultValue: '-',
+            description: '''\
+<pre><code>List of Gerrit topics to cherry-pick, one per line.
+</code></pre>
+            '''
+        )
     }
     stages {
         stage('Start Environment') {

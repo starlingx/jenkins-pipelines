@@ -6,10 +6,14 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+set -x
 set -e
 source $(dirname "$0")/lib/job_utils.sh
 
 load_build_env
+
+require_job_env OS_ID
+require_job_env OS_CODENAME
 
 # Convert $TIMESTAMP to a string similar to
 #   2022-09-09 14:29:05 +0000
@@ -73,10 +77,31 @@ cat "$build_info_file"
 
 cd "$BUILD_HOME/repo/stx-tools"
 rm -f stx.conf
-unset DEBIAN_DISTRIBUTION DEBIAN_SNAPSHOT DEBIAN_SECURITY_SNAPSHOT
+
+# The following line breaks concurrent builds of trixie
+# as down stream code will default to bullseye.  
+# Why did we ever unset these variables in the first place?
+# unset DEBIAN_DISTRIBUTION DEBIAN_SNAPSHOT DEBIAN_SECURITY_SNAPSHOT
+
 source ./import-stx
 stx config --add builder.myuname "$USER"
 stx config --add builder.uid "$USER_ID"
+
+if [[ -n "$OS_ID" ]] ; then
+    stx config --add builder.os_id "$OS_ID"
+fi
+if [[ -n "$OS_CODENAME" ]] ; then
+    stx config --add builder.os_codename "$OS_CODENAME"
+fi
+if [[ -n "$DEBIAN_DISTRIBUTION" ]] ; then
+    stx config --add project.debian_distribution "$DEBIAN_DISTRIBUTION"
+fi
+if [[ -n "$OS_ARCH" ]] ; then
+    stx config --add builder.os_arch "$OS_ARCH"
+fi
+if [[ -n "$OS_VERSION" ]] ; then
+    stx config --add project.debian_version "$OS_VERSION"
+fi
 
 # Embedded in ~/localrc of the build container
 stx config --add project.gituser "$USER_NAME"
@@ -87,15 +112,45 @@ stx config --add project.name "$PROJECT"
 stx config --add project.proxy false
 
 # debian distro & urls
+if [[ -n "$DEBIAN_SNAPSHOT_TIMESTAMP" ]] ; then
+    stx config --add project.debian_snapshot_timestamp "$DEBIAN_SNAPSHOT_TIMESTAMP"
+fi
 if [[ -n "$DEBIAN_SNAPSHOT_BASE" ]] ; then
     stx config --add project.debian_snapshot_base "$DEBIAN_SNAPSHOT_BASE"
 fi
 if [[ -n "$DEBIAN_SECURITY_SNAPSHOT_BASE" ]] ; then
     stx config --add project.debian_security_snapshot_base "$DEBIAN_SECURITY_SNAPSHOT_BASE"
 fi
-if [[ -n "$STX_MIRROR_URL" ]] ; then
-    stx config --add repomgr.stx_mirror_url "$STX_MIRROR_URL"
+if [[ -n "$OS_MIRROR_URL" ]] ; then
+    stx config --add repomgr.os_mirror_url "$OS_MIRROR_URL"
+fi
+if [[ -n "$OS_MIRROR_DIST_PATH" ]] ; then
+    stx config --add repomgr.os_mirror_dist_path "$OS_MIRROR_DIST_PATH"
+fi
+if [[ -n "$LAT_MIRROR_URL" ]] ; then
+    stx config --add repomgr.lat_mirror_url "$LAT_MIRROR_URL"
+fi
+if [[ -n "$LAT_MIRROR_LAT_PATH" ]] ; then
+    stx config --add repomgr.lat_mirror_lat_path "$LAT_MIRROR_LAT_PATH"
 fi
 
 notice "$PWD/stx.conf"
 cat stx.conf
+
+######################################################
+# Docker Base Image Discovery
+######################################################
+
+# Discover latest base Docker image if DOCKER_IMAGE_BASE uses 'latest' tag
+# DOCKER_IMAGE_BASE is loaded into environment by load_build_env (from build.conf)
+if [[ -n "$DOCKER_IMAGE_BASE" ]] ; then
+    notice "Discovering base Docker image: $DOCKER_IMAGE_BASE"
+    if python3 "$SCRIPTS_DIR/helpers/discover-base-build.py" "$DOCKER_IMAGE_BASE" ; then
+        info "Base image discovery completed successfully"
+    else
+        warn "Base image discovery failed or skipped"
+    fi
+else
+    # Clean up stale metadata when DOCKER_IMAGE_BASE is not set
+    rm -f "$BUILD_HOME/DOCKER_IMAGE_BASE_INFO"
+fi

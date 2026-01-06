@@ -13,11 +13,17 @@ require_job_env BUILD_STREAM
 
 load_build_env
 
+require_job_env OS_ID
+require_job_env OS_CODENAME
+
 #VERBOSE_ARG="--verbose"
 
 mkdir -p "$BUILD_OUTPUT_HOME"
 
-src_dir="$BUILD_HOME/workspace/std/build-wheels-$DOCKER_BASE_OS-$BUILD_STREAM"
+src_dir="$BUILD_HOME/workspace/std/build-wheels-$OS_ID-$OS_CODENAME-$BUILD_STREAM"
+if [ ! -d $src_dir ]; then
+    src_dir="$BUILD_HOME/workspace/std/build-wheels-$OS_ID-$BUILD_STREAM"
+fi
 dst_dir="$BUILD_OUTPUT_HOME/workspace/std/"
 if [[ -d "$src_dir" ]] ; then
     mkdir -p "$dst_dir"

@@ -21,6 +21,8 @@ declare_job_env DOCKER_IMAGE_BASE
 
 load_build_env
 
+require_job_env OS_ID
+require_job_env OS_CODENAME
 require_job_env DOCKER_BASE_OS
 require_job_env DOCKER_OS_LIST
 
@@ -31,14 +33,24 @@ if [[ -z "$BUILD_BRANCH_FOR_IMAGE_TAG" ]] ; then
     BUILD_BRANCH_FOR_IMAGE_TAG="${BUILD_BRANCH_FOR_IMAGE_TAG/#f\//f-}"
 fi
 
+if [[ -z "$BASE_IMAGE_TAG_PREFIX" ]] ; then
+    BASE_IMAGE_TAG_PREFIX="$BUILD_BRANCH_FOR_IMAGE_TAG"
+fi
+
 HOST_WORKSPACE="$BUILD_HOME/workspace"
 
-wheels_file="std/build-wheels-$DOCKER_BASE_OS-$BUILD_STREAM/stx-$DOCKER_BASE_OS-$BUILD_STREAM-wheels.tar"
+wheels_dir="std/build-wheels-$OS_ID-$OS_CODENAME-$BUILD_STREAM"
+if [[ ! -d $HOST_WORKSPACE/$wheels_dir ]] ; then
+    wheels_dir="std/build-wheels-$OS_ID-$BUILD_STREAM"
+fi
+wheels_file="$wheels_dir/stx-$DOCKER_BASE_OS-$BUILD_STREAM-wheels.tar"
 
 #require_file "$HOST_WORKSPACE/$wheels_file"
 
 declare -a cmd=(
     "./build-stx-images.sh"
+    "--os=$OS_ID"
+    "--os-codename=$OS_CODENAME"
     "--os-label=$DOCKER_BASE_OS"
     "--attempts=$DOCKER_BUILD_RETRY_COUNT"
     "--retry-delay=$DOCKER_BUILD_RETRY_DELAY"
@@ -49,11 +61,16 @@ declare -a cmd=(
     "--latest"
 )
 
+# Use resolved DOCKER_IMAGE_BASE if discovery ran, otherwise use original from build.conf
+if [[ -f "$BUILD_HOME/DOCKER_IMAGE_BASE_INFO" ]] ; then
+    source "$BUILD_HOME/DOCKER_IMAGE_BASE_INFO"
+fi
+
 # Base image provided by build parameter
 if [[ -n "$DOCKER_IMAGE_BASE" ]] ; then
     cmd+=("--base=$DOCKER_IMAGE_BASE")
 elif $BUILD_DOCKER_BASE_IMAGE ; then
-    base_image_tag="${BUILD_BRANCH_FOR_IMAGE_TAG}-${BUILD_STREAM}-$TIMESTAMP"
+    base_image_tag="${BASE_IMAGE_TAG_PREFIX}-${BUILD_STREAM}-$TIMESTAMP"
     docker_base_image="$DOCKER_REGISTRY_ORG/stx-$DOCKER_BASE_OS:$base_image_tag"
     if [[ -n "$DOCKER_REGISTRY" ]] ; then
         docker_base_image="$DOCKER_REGISTRY/$docker_base_image"

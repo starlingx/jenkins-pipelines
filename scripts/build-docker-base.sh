@@ -20,6 +20,9 @@ declare_job_env DOCKER_IMAGE_BASE
 
 load_build_env
 
+require_job_env OS_ID
+require_job_env OS_CODENAME
+
 if [[ -n "$DOCKER_IMAGE_BASE" ]] ; then
     bail "DOCKER_IMAGE_BASE is set, bailing out"
 fi
@@ -31,12 +34,17 @@ if [[ -z "$BUILD_BRANCH_FOR_IMAGE_TAG" ]] ; then
     BUILD_BRANCH_FOR_IMAGE_TAG="${BUILD_BRANCH_FOR_IMAGE_TAG/#f\//f-}"
 fi
 
-base_image_tag="${BUILD_BRANCH_FOR_IMAGE_TAG=}-${BUILD_STREAM}-$TIMESTAMP"
-base_image_latest_tag="${BUILD_BRANCH_FOR_IMAGE_TAG=}-${BUILD_STREAM}-latest"
+if [[ -z "$BASE_IMAGE_TAG_PREFIX" ]] ; then
+    BASE_IMAGE_TAG_PREFIX="$BUILD_BRANCH_FOR_IMAGE_TAG"
+fi
+
+base_image_tag="${BASE_IMAGE_TAG_PREFIX}-${BUILD_STREAM}-$TIMESTAMP"
+base_image_latest_tag="${BASE_IMAGE_TAG_PREFIX}-${BUILD_STREAM}-latest"
 
 declare -a cmd=(
     "./build-stx-base.sh"
-    "--os=$DOCKER_BASE_OS"
+    "--os=$OS_ID"
+    "--os-codename=$OS_CODENAME"
     "--version=$base_image_tag"
     "--attempts=$DOCKER_BUILD_RETRY_COUNT"
     "--retry-delay=$DOCKER_BUILD_RETRY_DELAY"
