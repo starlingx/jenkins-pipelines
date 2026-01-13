@@ -14,6 +14,8 @@ require_job_env BUILD_HOME
 require_job_env FORCE_BUILD
 require_job_env BUILD_DOCKER_IMAGES_DEV
 require_job_env BUILD_DOCKER_IMAGES_STABLE
+declare_job_env PRESERVE_BUILD_CONEXT true
+declare_job_env BUILD_CONTEXT_DIR
 
 load_build_env
 
@@ -90,5 +92,11 @@ if [[ -f "$BUILD_HOME/NEED_BUILD" ]] ; then
     # LAST_BUILD_*
     ( source $WORKSPACE_ROOT/BUILD ; echo "$BUILD_NUMBER" >"$BUILD_HOME/LAST_BUILD_NUMBER" ; )
     ( source $WORKSPACE_ROOT/BUILD ; echo "$BUILD_ID" >"$BUILD_HOME/LAST_BUILD_TIMESTAMP" ; )
+
+    if $PRESERVE_BUILD_CONTEXT ; then
+        [[ -n "$BUILD_CONTEXT_DIR" ]] || BUILD_CONTEXT_DIR="$BUILD_OUTPUT_ROOT/context"
+        mkdir -p "$BUILD_CONTEXT_DIR"
+        cp -f "$BUILD_OUTPUT_HOME/CONTEXT" "$BUILD_CONTEXT_DIR/$TIMESTAMP.context"
+    fi
 
 fi

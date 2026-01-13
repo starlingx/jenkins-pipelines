@@ -125,6 +125,11 @@ PUBLISH_ROOT_URL="http://$(hostname -f):8088${PUBLISH_ROOT}"
 PUBLISH_SUBDIR="export"            # may be empty
 PUBLISH_LATEST_LINK=false          # create latest symlink?
 
+# Save extra copies of CONTEXT files? true/false
+PRESERVE_BUILD_CONTEXT=true
+# Where to save them (directory path)? If empty default to $BUILD_OUTPUT_ROOT/context
+BUILD_CONTEXT_DIR=
+
 #
 # Archiving of some of the following directories is handled specially:
 #   aptly
