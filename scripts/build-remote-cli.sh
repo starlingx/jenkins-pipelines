@@ -11,6 +11,8 @@ source $(dirname "$0")/lib/job_utils.sh
 load_build_env
 require_job_env DOCKER_BASE_OS
 require_job_env BUILD_STREAM stable
+require_job_env OS_CODENAME
+require_job_env OS_ARCH amd64
 
 PLATFORM_IMAGE="stx-platformclients"
 APPLICATION_IMAGE="stx-openstackclients"
@@ -23,11 +25,12 @@ filter_image() {
 }
 
 # Find images we built during this run
+OS_LABEL="${DOCKER_BASE_OS}-${OS_CODENAME}-${OS_ARCH}"
 full_platform_image=
 full_application_image=
-if [[ -f "$WORKSPACE_ROOT/std/build-images/images-debian-stable-versioned.lst" ]] ; then
-    full_platform_image=$(filter_image "$PLATFORM_IMAGE" "$WORKSPACE_ROOT/std/build-images/images-debian-stable-versioned.lst")
-    full_application_image=$(filter_image "$APPLICATION_IMAGE" "$WORKSPACE_ROOT/std/build-images/images-debian-stable-versioned.lst")
+if [[ -f "$WORKSPACE_ROOT/std/build-images/images-${OS_LABEL}-${BUILD_STREAM}-versioned.lst" ]] ; then
+    full_platform_image=$(filter_image "$PLATFORM_IMAGE" "$WORKSPACE_ROOT/std/build-images/images-${OS_LABEL}-${BUILD_STREAM}-versioned.lst")
+    full_application_image=$(filter_image "$APPLICATION_IMAGE" "$WORKSPACE_ROOT/std/build-images/images-${OS_LABEL}-${BUILD_STREAM}-versioned.lst")
 fi
 
 build_args=

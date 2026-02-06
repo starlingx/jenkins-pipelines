@@ -26,11 +26,11 @@ def parse_docker_image(image_ref):
     Returns: (registry, namespace, image_name, tag) or None if cannot parse
 
     Examples:
-        admin-2.cumulus.wrs.com:30093/wind-river/stx-debian:WRCP_24.09_PRESTAGING-stable-latest
-        -> ('admin-2.cumulus.wrs.com:30093', 'wind-river', 'stx-debian', 'WRCP_24.09_PRESTAGING-stable-latest')
+        admin-2.cumulus.wrs.com:30093/wind-river/stx-debian:WRCP_24.09_PRESTAGING-bullseye-amd64-stable-latest
+        -> ('admin-2.cumulus.wrs.com:30093', 'wind-river', 'stx-debian', 'WRCP_24.09_PRESTAGING-bullseye-amd64-stable-latest')
 
-        starlingxio/stx-debian:master-debian-stable-latest
-        -> ('docker.io', 'starlingxio', 'stx-debian', 'master-debian-stable-latest')
+        starlingxio/stx-debian:master-bullseye-amd64-stable-latest
+        -> ('docker.io', 'starlingxio', 'stx-debian', 'master-bullseye-amd64-stable-latest')
     """
     # Remove quotes if present
     image_ref = image_ref.strip().strip('"').strip("'")

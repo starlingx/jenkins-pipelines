@@ -99,6 +99,18 @@ fi
 if [[ -n "$OS_ARCH" ]] ; then
     stx config --add builder.os_arch "$OS_ARCH"
 fi
+if [[ -n "$BUILD_STREAM" ]] ; then
+    stx config --add builder.build_stream "$BUILD_STREAM"
+fi
+if [[ -n "$IMAGE_PREFIX" ]] ; then
+    stx config --add builder.image_prefix "$IMAGE_PREFIX"
+fi
+if [[ -n "$IMAGE_SUFFIX" ]] ; then
+    stx config --add builder.image_suffix "$IMAGE_SUFFIX"
+fi
+if [[ -n "$PLATFORM_REGISTRY" ]] ; then
+    stx config --add builder.platform_registry "$PLATFORM_REGISTRY"
+fi
 if [[ -n "$OS_VERSION" ]] ; then
     stx config --add project.debian_version "$OS_VERSION"
 fi

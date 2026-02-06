@@ -23,8 +23,10 @@ load_build_env
 
 require_job_env OS_ID
 require_job_env OS_CODENAME
+require_job_env OS_ARCH amd64
 require_job_env DOCKER_BASE_OS
 require_job_env DOCKER_OS_LIST
+declare_job_env DOCKER_BASE_OS_LEGACY
 
 # Backward compatibility for folks with old configs.
 # Remove, or convert to bail/die after sufficient time has passed.
@@ -51,7 +53,8 @@ declare -a cmd=(
     "./build-stx-images.sh"
     "--os=$OS_ID"
     "--os-codename=$OS_CODENAME"
-    "--os-label=$DOCKER_BASE_OS"
+    "--os-arch=$OS_ARCH"
+    "--os-label=${DOCKER_BASE_OS}-${OS_CODENAME}-${OS_ARCH}"
     "--attempts=$DOCKER_BUILD_RETRY_COUNT"
     "--retry-delay=$DOCKER_BUILD_RETRY_DELAY"
     "--stream=$BUILD_STREAM"
@@ -60,6 +63,11 @@ declare -a cmd=(
     "--user=$DOCKER_REGISTRY_ORG"
     "--latest"
 )
+
+# Add --os-label-legacy if specified
+if [[ -n "$DOCKER_BASE_OS_LEGACY" ]] ; then
+    cmd+=("--os-label-legacy=$DOCKER_BASE_OS_LEGACY")
+fi
 
 # Use resolved DOCKER_IMAGE_BASE if discovery ran, otherwise use original from build.conf
 if [[ -f "$BUILD_HOME/DOCKER_IMAGE_BASE_INFO" ]] ; then
@@ -70,7 +78,7 @@ fi
 if [[ -n "$DOCKER_IMAGE_BASE" ]] ; then
     cmd+=("--base=$DOCKER_IMAGE_BASE")
 elif $BUILD_DOCKER_BASE_IMAGE ; then
-    base_image_tag="${BASE_IMAGE_TAG_PREFIX}-${BUILD_STREAM}-$TIMESTAMP"
+    base_image_tag="${BASE_IMAGE_TAG_PREFIX}-${OS_CODENAME}-${OS_ARCH}-${BUILD_STREAM}-$TIMESTAMP"
     docker_base_image="$DOCKER_REGISTRY_ORG/stx-$DOCKER_BASE_OS:$base_image_tag"
     if [[ -n "$DOCKER_REGISTRY" ]] ; then
         docker_base_image="$DOCKER_REGISTRY/$docker_base_image"
@@ -133,34 +141,45 @@ retag_and_push() {
 
 # build them
 lists_dir="$HOST_WORKSPACE/std/build-images"
-versioned_list_file="$lists_dir/images-$DOCKER_BASE_OS-$BUILD_STREAM-versioned.lst"
-latest_list_file="$lists_dir/images-$DOCKER_BASE_OS-$BUILD_STREAM-latest.lst"
+OS_LABEL="${DOCKER_BASE_OS}-${OS_CODENAME}-${OS_ARCH}"
+versioned_list_file="$lists_dir/images-$OS_LABEL-$BUILD_STREAM-versioned.lst"
+latest_list_file="$lists_dir/images-$OS_LABEL-$BUILD_STREAM-latest.lst"
+declare -a all_list_files=("$versioned_list_file" "$latest_list_file")
+
+# Include legacy record files only when legacy tags are generated
+if [[ -n "$DOCKER_BASE_OS_LEGACY" || ( "$OS_CODENAME" == "bullseye" && "$OS_ARCH" == "amd64" ) ]]; then
+    OS_LABEL_LEGACY="${DOCKER_BASE_OS_LEGACY:-${DOCKER_BASE_OS}}"
+    versioned_list_file_legacy="$lists_dir/images-$OS_LABEL_LEGACY-$BUILD_STREAM-versioned.lst"
+    latest_list_file_legacy="$lists_dir/images-$OS_LABEL_LEGACY-$BUILD_STREAM-latest.lst"
+    all_list_files+=("$versioned_list_file_legacy" "$latest_list_file_legacy")
+fi
 rm -rf --one-file-system "$lists_dir"
 mkdir -p "$lists_dir"
 failed=0
 
-touch "$versioned_list_file" "$latest_list_file"
+touch "${all_list_files[@]}"
 for os in $(echo $DOCKER_OS_LIST | sed 's/,/ /g') ; do
 
     # save list files because build script truncates them under some circumstances
-    for list_file in "${versioned_list_file}" "${latest_list_file}" ; do
+    for list_file in "${all_list_files[@]}" ; do
         mv "${list_file}" "${list_file}.save"
     done
 
     notice "building $BUILD_STREAM $os images"
-    $DRY_RUN || rm -f "$versioned_list_file" "$latest_list_file"
+    $DRY_RUN || rm -f "${all_list_files[@]}"
     if ! stx_docker_cmd $DRY_RUN_ARG "cd \$MY_REPO/build-tools/build-docker-images && ${cmd[*]} --os=$os" ; then
         failed=1
     fi
-    if $PUSH_DOCKER_IMAGES && [[ -f "$versioned_list_file" ]] ; then
-        retag_and_push "$versioned_list_file"
-    fi
-    if $PUSH_DOCKER_IMAGES && [[ -f "$latest_list_file" ]] ; then
-        retag_and_push "$latest_list_file"
+    if $PUSH_DOCKER_IMAGES ; then
+        for list_file in "${all_list_files[@]}" ; do
+            if [[ -f "$list_file" ]] ; then
+                retag_and_push "$list_file"
+            fi
+        done
     fi
 
     # append + restore list files
-    for list_file in "${versioned_list_file}" "${latest_list_file}" ; do
+    for list_file in "${all_list_files[@]}" ; do
         if [[ -f "$list_file" ]] ; then
             cat "$list_file" >>"${list_file}.save"
         fi

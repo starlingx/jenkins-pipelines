@@ -15,6 +15,9 @@ require_job_env TIMESTAMP
 
 load_build_env
 
+require_job_env OS_CODENAME
+require_job_env OS_ARCH amd64
+
 src_dir="$STX_BUILD_HOME/workspace/std/build-images"
 dst_dir="$PUBLISH_DIR/outputs/docker-images"
 
@@ -25,16 +28,17 @@ fi
 mkdir -p "$dst_dir"
 declare -a find_args
 or=
-for os in $(echo $DOCKER_OS_LIST | sed 's/,/ /g') ; do
+OS_LABEL="${DOCKER_BASE_OS}-${OS_CODENAME}-${OS_ARCH}"
+for os_label in $OS_LABEL distroless ; do
     find_args+=(
         $or
-        "-name" "images-$os-$BUILD_STREAM-versioned.lst" -o
-        "-name" "images-$os-$BUILD_STREAM-latest.lst"
+        "-name" "images-$os_label-$BUILD_STREAM-versioned.lst" -o
+        "-name" "images-$os_label-$BUILD_STREAM-latest.lst"
     )
     or="-or"
 done
 if [[ ${#find_args[@]} -gt 0 ]] && [[ -d "$src_dir" ]] ; then
-    notice "publishing $DOCKER_BASE_OS $BUILD_STREAM docker image lists"
+    notice "publishing $OS_LABEL $BUILD_STREAM docker image lists"
     for src in $(find "$src_dir" -maxdepth 1 -type f \( "${find_args[@]}" \) ) ; do
         if $DRY_RUN ; then
             info "$src => $dst_dir/"

@@ -28,10 +28,18 @@ BUILD_BRANCH="master"
 # rc-stx.8.0
 BUILD_BRANCH_FOR_IMAGE_TAG="${BUILD_BRANCH/#r\//rc-}"
 
-# Prefix for the base image tag, ie: stx-debian:PREFIX-stable-TIMESTAMP
+# Image tag substitution for ISO-packaged helm charts
+# These are passed into the sbuild chroot as environment variables
+# and used by debian/rules to rewrite @TOKEN@ placeholders in values.yaml
+BUILD_STREAM="stable"
+IMAGE_PREFIX="$BUILD_BRANCH_FOR_IMAGE_TAG"
+IMAGE_SUFFIX="latest"
+PLATFORM_REGISTRY="docker.io/starlingx"
+
+# Prefix for the base image tag, ie: stx-debian:PREFIX-CODENAME-ARCH-STREAM-TIMESTAMP
 # This applies only to the base image, ie stx-debian
 # Example for openstack builds:
-#   master-openstack => stx-debian:master-openstack-debian-TIMESTAMP
+#   master-openstack => stx-debian:master-openstack-bullseye-amd64-stable-TIMESTAMP
 # If empty we will use BUILD_BRANCH_FOR_IMAGE_TAG.
 BASE_IMAGE_TAG_PREFIX=
 

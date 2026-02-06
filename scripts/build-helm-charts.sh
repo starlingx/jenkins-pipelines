@@ -19,7 +19,14 @@ declare_job_env MANAGED_IMAGE_LIST_FILE
 
 load_build_env
 
+require_job_env OS_CODENAME
+require_job_env OS_ARCH amd64
+
 unset GREP_COLOR GREP_COLORS GREP_OPTIONS
+
+# OS_LABEL: used in image list file names and helm chart tarball labels.
+# Must match the OS_LABEL used by build-stx-images.sh / build-docker-images.sh.
+OS_LABEL="${DOCKER_BASE_OS}-${OS_CODENAME}-${OS_ARCH}"
 
 BUILD_STREAMS="stable dev"
 BUILD_TAGS="latest versioned"
@@ -205,7 +212,7 @@ if [[ ( "${#image_dirs[@]}" -gt 0 || "${#extra_image_dirs[@]}" -gt 0 || "$use_ma
     for build_stream in $BUILD_STREAMS ; do
         for build_tag in $BUILD_TAGS ; do
             for os in $DOCKER_BASE_OS ; do
-                label="${os}-${build_stream}-${build_tag}"
+                label="${OS_LABEL}-${build_stream}-${build_tag}"
                 distroless_label="distroless-${build_stream}-${build_tag}"
                 # look for image list files
                 image_arg=$(

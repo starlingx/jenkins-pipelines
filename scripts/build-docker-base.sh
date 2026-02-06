@@ -22,6 +22,7 @@ load_build_env
 
 require_job_env OS_ID
 require_job_env OS_CODENAME
+require_job_env OS_ARCH amd64
 
 if [[ -n "$DOCKER_IMAGE_BASE" ]] ; then
     bail "DOCKER_IMAGE_BASE is set, bailing out"
@@ -38,14 +39,16 @@ if [[ -z "$BASE_IMAGE_TAG_PREFIX" ]] ; then
     BASE_IMAGE_TAG_PREFIX="$BUILD_BRANCH_FOR_IMAGE_TAG"
 fi
 
-base_image_tag="${BASE_IMAGE_TAG_PREFIX}-${BUILD_STREAM}-$TIMESTAMP"
-base_image_latest_tag="${BASE_IMAGE_TAG_PREFIX}-${BUILD_STREAM}-latest"
+base_image_tag_base="${BASE_IMAGE_TAG_PREFIX}-${OS_CODENAME}-${OS_ARCH}-${BUILD_STREAM}"
+base_image_tag="${base_image_tag_base}-$TIMESTAMP"
+base_image_latest_tag="${base_image_tag_base}-latest"
 
 declare -a cmd=(
     "./build-stx-base.sh"
     "--os=$OS_ID"
     "--os-codename=$OS_CODENAME"
-    "--version=$base_image_tag"
+    "--os-arch=$OS_ARCH"
+    "--version=$TIMESTAMP"
     "--attempts=$DOCKER_BUILD_RETRY_COUNT"
     "--retry-delay=$DOCKER_BUILD_RETRY_DELAY"
     "--stream=$BUILD_STREAM"
