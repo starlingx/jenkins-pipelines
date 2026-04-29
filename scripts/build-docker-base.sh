@@ -52,9 +52,9 @@ declare -a cmd=(
     "--attempts=$DOCKER_BUILD_RETRY_COUNT"
     "--retry-delay=$DOCKER_BUILD_RETRY_DELAY"
     "--stream=$BUILD_STREAM"
+    "--prefix=$BASE_IMAGE_TAG_PREFIX"
     "--user=$DOCKER_REGISTRY_ORG"
     "--latest"
-    "--latest-tag=$base_image_latest_tag"
 )
 
 if [[ -n "$DOCKER_REGISTRY" ]] ; then
