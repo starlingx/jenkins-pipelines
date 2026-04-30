@@ -213,6 +213,11 @@ if [[ ( "${#image_dirs[@]}" -gt 0 || "${#extra_image_dirs[@]}" -gt 0 || "$use_ma
         for build_tag in $BUILD_TAGS ; do
             for os in $DOCKER_BASE_OS ; do
                 label="${OS_LABEL}-${build_stream}-${build_tag}"
+                # Backward-compat: upstream builds may still produce
+                # image lists using the old naming convention
+                # (e.g. "debian-stable-latest" instead of
+                #  "debian-bullseye-amd64-stable-latest").
+                old_label="${os}-${build_stream}-${build_tag}"
                 distroless_label="distroless-${build_stream}-${build_tag}"
                 # look for image list files
                 image_arg=$(
@@ -225,15 +230,21 @@ if [[ ( "${#image_dirs[@]}" -gt 0 || "${#extra_image_dirs[@]}" -gt 0 || "$use_ma
                             # Extra images first, because they have lower priority
                             find "${extra_image_dirs[@]}" \
                                 -mindepth 1 -maxdepth 1 \
+                                    \( \
                                        -name "[0-9]*-extra-images-${label}.lst" \
+                                    -o -name "[0-9]*-extra-images-${old_label}.lst" \
                                     -o -name "[0-9]*-extra-images-${distroless_label}.lst" \
+                                    \) \
                                 | sort
                             check_pipe_status || exit 1
                             # This build's images last
                             find "${image_dirs[@]}"  \
                                 -mindepth 1 -maxdepth 1 \
+                                    \( \
                                        -name "images-${label}.lst" \
-                                    -o -name "images-${distroless_label}.lst"
+                                    -o -name "images-${old_label}.lst" \
+                                    -o -name "images-${distroless_label}.lst" \
+                                    \)
                             check_pipe_status || exit 1
                         fi
                     ) | while read image_list_file ; do
